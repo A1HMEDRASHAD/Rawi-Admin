@@ -1,691 +1,935 @@
+/* =========================================================
+   RAWI AL-SHAMAL — Admin Control Panel
+   Daylight Pearlescent Liquid Glass + One UI 9 + Yemeni Motifs
+   ========================================================= */
+
 :root {
-    /* متغيرات تتكيف تلقائياً مع دورة الطبيعة */
-    --text-main: #091e3a;
-    --text-sub: #1e3a5f;
-    --text-glow: rgba(255, 255, 255, 0.85);
-    --accent: #0284c7;
-    --accent-gold: #d97706;
-    
-    /* كبسولات الزجاج المندمجة بالخلفية */
-    --pod-bg: rgba(255, 255, 255, 0.38);
-    --pod-border: rgba(255, 255, 255, 0.75);
-    --pod-shadow: rgba(12, 38, 78, 0.12);
-    
-    /* ألوان الجبال والعمارة اليمنية */
-    --mtn-1: #60a5fa;
-    --mtn-2: #3b82f6;
-    --mtn-3: #1d4ed8;
-    --terrace: #15803d;
-    --stone-main: #9a5833;
-    --stone-dark: #6e3a1c;
-    --window-light: rgba(255, 255, 255, 0.5);
-    --qamariya-opacity: 0.45;
-    --lantern-glow: 0;
+  --font-ar: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  --font-en: 'Outfit', system-ui, sans-serif;
+
+  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --header-h: 50px;
+
+  --bg-page-top: #f7fafe;
+  --bg-page-mid: #edf3fc;
+  --bg-page-bot: #f5f7fc;
+
+  --glass-bg: rgba(255, 255, 255, 0.70);
+  --glass-bg-card: rgba(255, 255, 255, 0.86);
+  --glass-bg-strong: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(255, 255, 255, 0.96);
+  --glass-border-line: rgba(15, 23, 42, 0.09);
+  --glass-shadow: 0 14px 36px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 1);
+  --card-shadow: 0 8px 24px rgba(15, 23, 42, 0.045);
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --accent: #1d4ed8;
+  --accent-2: #4f46e5;
+  --accent-glow: rgba(29, 78, 216, 0.20);
+  --success: #059669;
+  --warning: #d97706;
+  --danger: #e11d48;
 }
 
-/* طور الشروق */
-body[data-phase="dawn"] {
-    --text-main: #2a1205;
-    --text-sub: #5c2810;
-    --text-glow: rgba(255, 240, 220, 0.7);
-    --accent: #ea580c;
-    --accent-gold: #b45309;
-    --pod-bg: rgba(255, 248, 240, 0.36);
-    --pod-border: rgba(255, 235, 210, 0.7);
-    --mtn-1: #8b5cf6;
-    --mtn-2: #6d28d9;
-    --mtn-3: #4c1d95;
-    --terrace: #3f6212;
-    --stone-main: #854625;
-    --stone-dark: #572a12;
-    --window-light: rgba(254, 215, 170, 0.8);
-    --qamariya-opacity: 0.75;
-    --lantern-glow: 0.5;
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* طور النهار الصيفي المشرق */
-body[data-phase="day"] {
-    --text-main: #06182c;
-    --text-sub: #163656;
-    --text-glow: rgba(255, 255, 255, 0.9);
-    --accent: #0284c7;
-    --accent-gold: #d97706;
-    --pod-bg: rgba(255, 255, 255, 0.42);
-    --pod-border: rgba(255, 255, 255, 0.82);
-    --mtn-1: #60a5fa;
-    --mtn-2: #2563eb;
-    --mtn-3: #1e3a8a;
-    --terrace: #16a34a;
-    --stone-main: #a15c38;
-    --stone-dark: #733e20;
-    --window-light: rgba(255, 255, 255, 0.55);
-    --qamariya-opacity: 0.4;
-    --lantern-glow: 0;
+html {
+  scroll-behavior: smooth;
 }
 
-/* طور الغروب الدافئ */
-body[data-phase="sunset"] {
-    --text-main: #fff7ed;
-    --text-sub: #ffedd5;
-    --text-glow: rgba(45, 10, 30, 0.65);
-    --accent: #fb923c;
-    --accent-gold: #fde047;
-    --pod-bg: rgba(40, 15, 45, 0.38);
-    --pod-border: rgba(255, 200, 160, 0.45);
-    --mtn-1: #701a75;
-    --mtn-2: #4a044e;
-    --mtn-3: #2e1065;
-    --terrace: #365314;
-    --stone-main: #693318;
-    --stone-dark: #421d0b;
-    --window-light: #fde047;
-    --qamariya-opacity: 0.95;
-    --lantern-glow: 0.9;
+body {
+  margin: 0;
+  font-family: var(--font-ar);
+  background: linear-gradient(160deg, var(--bg-page-top) 0%, var(--bg-page-mid) 52%, var(--bg-page-bot) 100%);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.62;
+  padding-top: calc(var(--header-h) + 22px);
+  padding-bottom: 48px;
 }
 
-/* طور الليل اليمني الساحر */
-body[data-phase="night"] {
-    --text-main: #f8fafc;
-    --text-sub: #cbd5e1;
-    --text-glow: rgba(2, 6, 23, 0.85);
-    --accent: #38bdf8;
-    --accent-gold: #fbbf24;
-    --pod-bg: rgba(15, 23, 42, 0.46);
-    --pod-border: rgba(148, 163, 184, 0.35);
-    --mtn-1: #1e293b;
-    --mtn-2: #0f172a;
-    --mtn-3: #020617;
-    --terrace: #064e3b;
-    --stone-main: #432210;
-    --stone-dark: #261105;
-    --window-light: #facc15;
-    --qamariya-opacity: 1;
-    --lantern-glow: 1;
+a {
+  color: inherit;
+  text-decoration: none;
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
+button, input, textarea, select {
+  font-family: inherit;
+  color: inherit;
 }
 
-html, body {
-    width: 100%;
-    height: 100dvh;
-    overflow: hidden;
-    font-family: 'Cairo', sans-serif;
-    position: relative;
-    user-select: none;
-    background: #020617;
+img {
+  max-width: 100%;
+  display: block;
 }
 
-/* =========================================
-   1. محرك السماء ذو الطبقات المتداخلة
-   ========================================= */
-.sky-engine {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
+.hidden {
+  display: none !important;
 }
 
-.sky-layer {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity 3.2s cubic-bezier(0.4, 0, 0.2, 1);
+/* ---------- خلفية النقوش الهندسية اليمنية الحية ---------- */
+.yemeni-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.sky-dawn {
-    background: linear-gradient(180deg, #1e1b4b 0%, #7c2d12 38%, #ea580c 70%, #fde68a 100%);
-}
-.sky-day {
-    background: linear-gradient(180deg, #0284c7 0%, #38bdf8 48%, #bae6fd 82%, #f0f9ff 100%);
-}
-.sky-sunset {
-    background: linear-gradient(180deg, #17153b 0%, #831843 38%, #ea580c 74%, #fde047 100%);
-}
-.sky-night {
-    background: linear-gradient(180deg, #020617 0%, #091326 45%, #1e293b 85%, #2e1065 100%);
+.pearl-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(95px);
 }
 
-body[data-phase="dawn"] .sky-dawn { opacity: 1; }
-body[data-phase="day"] .sky-day { opacity: 1; }
-body[data-phase="sunset"] .sky-sunset { opacity: 1; }
-body[data-phase="night"] .sky-night { opacity: 1; }
-
-/* =========================================
-   2. المدار الفلكي للشمس والقمر
-   ========================================= */
-.celestial-orbit {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
+.glow-sapphire {
+  width: 460px;
+  height: 460px;
+  top: -130px;
+  right: -100px;
+  background: rgba(59, 130, 246, 0.15);
 }
 
-.sun-orb {
-    position: absolute;
-    width: 78px;
-    height: 78px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #ffffff 15%, #fef08a 55%, #f59e0b 100%);
-    box-shadow: 0 0 50px rgba(251, 191, 36, 0.95), 0 0 110px rgba(245, 158, 11, 0.6);
-    transition: all 3.2s cubic-bezier(0.4, 0, 0.2, 1);
+.glow-amber {
+  width: 420px;
+  height: 420px;
+  bottom: 4%;
+  left: -110px;
+  background: rgba(217, 119, 6, 0.11);
 }
 
-.sun-orb::after {
-    content: '';
-    position: absolute;
-    inset: -16px;
-    border-radius: 50%;
-    border: 2.5px dashed rgba(254, 240, 138, 0.7);
-    animation: spinSlow 24s linear infinite;
+.yemeni-pattern {
+  position: absolute;
+  inset: -160px;
+  background-repeat: repeat;
+  will-change: transform;
 }
 
-body[data-phase="dawn"] .sun-orb { top: 48%; left: 78%; opacity: 0.95; transform: scale(0.95); }
-body[data-phase="day"] .sun-orb { top: 7%; left: 14%; opacity: 1; transform: scale(1.05); }
-body[data-phase="sunset"] .sun-orb { top: 52%; left: 10%; opacity: 0.95; transform: scale(1.15); }
-body[data-phase="night"] .sun-orb { top: 85%; left: 5%; opacity: 0; transform: scale(0.5); }
-
-.moon-orb {
-    position: absolute;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    box-shadow: -15px 9px 0 0 #fef08a, -15px 9px 35px rgba(254, 240, 138, 0.75);
-    transition: all 3.2s cubic-bezier(0.4, 0, 0.2, 1);
+.pattern-qamariya {
+  opacity: 0.055;
+  background-size: 150px 150px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg fill='none' stroke='%231e3a8a' stroke-width='1.15'%3E%3Cpolygon points='75,10 94,56 140,75 94,94 75,140 56,94 10,75 56,56'/%3E%3Crect x='29' y='29' width='92' height='92' transform='rotate(45 75 75)'/%3E%3Ccircle cx='75' cy='75' r='24'/%3E%3Ccircle cx='75' cy='75' r='7'/%3E%3C/g%3E%3C/svg%3E");
+  animation: yemeniDriftForward 44s linear infinite;
 }
 
-body[data-phase="dawn"] .moon-orb { top: 75%; right: 80%; opacity: 0; transform: rotate(-25deg) scale(0.6); }
-body[data-phase="day"] .moon-orb { top: 85%; right: 50%; opacity: 0; transform: rotate(-15deg) scale(0.6); }
-body[data-phase="sunset"] .moon-orb { top: 22%; right: 14%; opacity: 0.35; transform: rotate(-15deg) scale(0.85); }
-body[data-phase="night"] .moon-orb { top: 9%; right: 14%; opacity: 1; transform: rotate(-15deg) scale(1); }
-
-@keyframes spinSlow { 100% { transform: rotate(360deg); } }
-
-/* =========================================
-   3. لوحة الرسم الحية (Canvas)
-   ========================================= */
-#worldCanvas {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 2;
-    pointer-events: none;
+.pattern-star {
+  opacity: 0.038;
+  background-size: 220px 220px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%2392400e' stroke-width='1.05'%3E%3Cpath d='M110 18 L142 78 L202 110 L142 142 L110 202 L78 142 L18 110 L78 78 Z'/%3E%3Cpolygon points='110,44 156,64 176,110 156,156 110,176 64,156 44,110 64,64'/%3E%3C/g%3E%3C/svg%3E");
+  animation: yemeniDriftCounter 60s linear infinite;
 }
 
-/* =========================================
-   4. الواجهة المندمجة في الفضاء (Spatial UI)
-   ========================================= */
-.spatial-stage {
-    position: relative;
-    z-index: 10;
-    width: 100%;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    padding: 3.5vh 18px 235px;
-    pointer-events: none;
+@keyframes yemeniDriftForward {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(150px, 150px, 0); }
 }
 
-.sky-identity {
-    text-align: center;
-    max-width: 540px;
-    width: 100%;
-    pointer-events: auto;
-    animation: floatGentle 6s ease-in-out infinite;
+@keyframes yemeniDriftCounter {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-110px, 110px, 0); }
 }
 
-@keyframes floatGentle {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-5px); }
+/* ---------- الهيدر العلوي النحيف جداً ---------- */
+.slim-header {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 24px), 1100px);
+  height: var(--header-h);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--glass-shadow);
 }
 
-.qamariya-crown {
-    width: 56px;
-    height: 56px;
-    margin: 0 auto 8px;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
+.brand-en {
+  border: none;
+  background: linear-gradient(90deg, #0f172a 0%, #1d4ed8 50%, #0f172a 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: var(--font-en);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 6px 14px;
 }
 
-.qamariya-crown svg {
-    width: 100%;
-    height: 100%;
-    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15));
-    animation: spinSlow 35s linear infinite;
+/* ---------- اللوحات الزجاجية والأزرار ---------- */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glass-shadow);
+  padding: 22px;
 }
 
-.live-status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    background: var(--pod-bg);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--pod-border);
-    padding: 4px 14px;
-    border-radius: 50px;
-    font-size: 0.76rem;
-    font-weight: 800;
-    color: var(--text-main);
-    margin-bottom: 6px;
-    box-shadow: 0 4px 15px var(--pod-shadow);
-    transition: all 1.5s ease;
+.glass-card {
+  background: var(--glass-bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.pulse-dot {
-    width: 8px;
-    height: 8px;
-    background: #10b981;
-    border-radius: 50%;
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.8);
-    animation: pulseDot 2s infinite;
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border-line);
+  background: #ffffff;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease, background 0.2s ease;
 }
 
-@keyframes pulseDot {
-    70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
 }
 
-.hero-brand {
-    font-family: 'Readex Pro', 'Cairo', sans-serif;
-    font-size: clamp(2.4rem, 7vw, 3.6rem);
-    font-weight: 900;
-    color: var(--text-main);
-    letter-spacing: -1px;
-    line-height: 1.05;
-    text-shadow: 0 2px 24px var(--text-glow), 0 1px 3px var(--text-glow);
-    transition: color 1.5s ease, text-shadow 1.5s ease;
+.btn:active {
+  transform: scale(0.97);
 }
 
-.hero-brand span {
-    color: var(--accent);
-    transition: color 1.5s ease;
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
 }
 
-.hero-subtitle {
-    font-size: clamp(0.95rem, 2.8vw, 1.15rem);
-    font-weight: 800;
-    color: var(--accent-gold);
-    text-shadow: 0 1px 12px var(--text-glow);
-    margin: 2px 0 8px;
-    transition: color 1.5s ease;
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 8px 22px var(--accent-glow);
 }
 
-.hero-bio {
-    font-size: clamp(0.84rem, 2.4vw, 0.98rem);
-    line-height: 1.65;
-    color: var(--text-sub);
-    font-weight: 700;
-    text-shadow: 0 1px 14px var(--text-glow), 0 0 5px var(--text-glow);
-    max-width: 470px;
-    margin: 0 auto;
-    padding: 0 6px;
-    transition: color 1.5s ease, text-shadow 1.5s ease;
+.btn-success {
+  background: linear-gradient(135deg, #059669, #10b981);
+  border-color: transparent;
+  color: #ffffff;
 }
 
-/* كبسولات المشاريع الزجاجية العائمة */
-.spatial-pods-wrapper {
-    width: 100%;
-    max-width: 490px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    pointer-events: auto;
+.btn-danger {
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  border-color: transparent;
+  color: #ffffff;
 }
 
-.pods-label {
-    font-size: 0.78rem;
-    font-weight: 800;
-    color: var(--text-main);
-    text-align: center;
-    text-shadow: 0 1px 10px var(--text-glow);
-    letter-spacing: 0.3px;
-    opacity: 0.92;
-    transition: color 1.5s ease;
+.btn-danger-soft {
+  color: var(--danger);
+  border-color: rgba(225, 29, 72, 0.22);
+  background: rgba(225, 29, 72, 0.06);
 }
 
-.spatial-pod {
-    width: 100%;
-    background: var(--pod-bg);
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-    border: 1.5px solid var(--pod-border);
-    border-radius: 22px;
-    padding: 13px 16px;
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    cursor: pointer;
-    text-align: right;
-    font-family: inherit;
-    box-shadow: 0 12px 32px var(--pod-shadow), inset 0 1px 2px rgba(255, 255, 255, 0.5);
-    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.4s ease, border-color 0.4s ease;
+.btn-sm {
+  padding: 7px 13px;
+  font-size: 0.82rem;
 }
 
-.spatial-pod:hover, .spatial-pod:active {
-    transform: translateY(-3px) scale(1.015);
-    border-color: var(--accent);
+.btn-full {
+  width: 100%;
 }
 
-.pod-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.45rem;
-    flex-shrink: 0;
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgba(15, 23, 42, 0.055);
+  border: 1px solid var(--glass-border-line);
+  color: var(--text-secondary);
+  width: fit-content;
 }
 
-.pod-icon-press {
-    background: linear-gradient(135deg, #0284c7, #38bdf8);
-    box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+.badge-accent  { background: rgba(29, 78, 216, 0.09); color: var(--accent); border-color: rgba(29, 78, 216, 0.22); }
+.badge-success { background: rgba(5, 150, 105, 0.10); color: var(--success); border-color: rgba(5, 150, 105, 0.24); }
+.badge-warning { background: rgba(217, 119, 6, 0.11); color: #b45309; border-color: rgba(217, 119, 6, 0.26); }
+.badge-danger  { background: rgba(225, 29, 72, 0.09); color: var(--danger); border-color: rgba(225, 29, 72, 0.24); }
+
+/* ---------- بوابة تسجيل الدخول ---------- */
+.auth-stage {
+  min-height: calc(100vh - 120px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
 }
 
-.pod-icon-library {
-    background: linear-gradient(135deg, #d97706, #fbbf24);
-    box-shadow: 0 6px 16px rgba(217, 119, 6, 0.35);
+.auth-card {
+  width: min(100%, 440px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 32px 26px;
 }
 
-.pod-body {
-    flex: 1;
-    min-width: 0;
+.auth-title {
+  margin: 0;
+  font-size: 1.6rem;
 }
 
-.pod-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 2px;
+.auth-desc {
+  margin: 0 0 6px;
+  color: var(--text-secondary);
+  font-size: 0.93rem;
 }
 
-.pod-title {
-    font-size: 1.05rem;
-    font-weight: 900;
-    color: var(--text-main);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    transition: color 1.5s ease;
+/* ---------- غلاف لوحة التحكم والشريط العلوي ---------- */
+.admin-shell {
+  width: min(calc(100% - 24px), 1100px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: fadeUp 0.38s var(--ease-spring);
 }
 
-.pod-badge {
-    padding: 2px 9px;
-    border-radius: 30px;
-    font-size: 0.68rem;
-    font-weight: 800;
-    white-space: nowrap;
-    flex-shrink: 0;
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-.badge-live {
-    background: rgba(16, 185, 129, 0.22);
-    color: #047857;
-    border: 1px solid rgba(16, 185, 129, 0.45);
-}
-body[data-phase="sunset"] .badge-live,
-body[data-phase="night"] .badge-live {
-    color: #6ee7b7;
-    background: rgba(16, 185, 129, 0.25);
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
 }
 
-.badge-soon {
-    background: rgba(245, 158, 11, 0.22);
-    color: #92400e;
-    border: 1px solid rgba(245, 158, 11, 0.45);
-}
-body[data-phase="sunset"] .badge-soon,
-body[data-phase="night"] .badge-soon {
-    color: #fde047;
-    background: rgba(245, 158, 11, 0.25);
+.admin-user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.pod-sub {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--text-sub);
-    transition: color 1.5s ease;
+.admin-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.1rem;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
-.pod-arrow {
-    font-size: 0.95rem;
-    font-weight: 900;
-    color: var(--accent);
-    transition: transform 0.3s ease;
+.admin-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.spatial-pod:hover .pod-arrow {
-    transform: translateX(-4px);
+.admin-name {
+  display: block;
+  font-size: 0.96rem;
 }
 
-/* =========================================
-   5. بانوراما اليمن المعمارية والجبلية
-   ========================================= */
-.yemen-panorama {
-    position: fixed;
-    bottom: 0;
-    left: -3%;
-    width: 106%;
-    height: 235px;
-    z-index: 5;
-    pointer-events: none;
-    transition: transform 0.2s ease-out;
+.admin-email-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
 }
 
-.panorama-svg {
-    width: 100%;
-    height: 100%;
-    display: block;
+.admin-top-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.svg-mtn-1 { fill: var(--mtn-1); transition: fill 3s ease; }
-.svg-mtn-2 { fill: var(--mtn-2); transition: fill 3s ease; }
-.svg-mtn-3 { fill: var(--mtn-3); transition: fill 3s ease; }
-.svg-terrace { fill: var(--terrace); transition: fill 3s ease; }
-.svg-stone { fill: var(--stone-main); transition: fill 3s ease; }
-.svg-stone-dark { fill: var(--stone-dark); transition: fill 3s ease; }
-.svg-gypsum { fill: #ffffff; }
-.svg-win { fill: var(--window-light); transition: fill 3s ease; }
-.svg-qamariya { opacity: var(--qamariya-opacity); transition: opacity 3s ease; }
-.svg-lantern { opacity: var(--lantern-glow); transition: opacity 3s ease; }
-
-.mountain-mist {
-    position: fixed;
-    bottom: 135px;
-    left: -50%;
-    width: 200%;
-    height: 65px;
-    background: radial-gradient(ellipse at center, rgba(255,255,255,0.22) 0%, transparent 70%);
-    z-index: 4;
-    pointer-events: none;
-    animation: driftMist 18s ease-in-out infinite alternate;
+.admin-root {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
-@keyframes driftMist {
-    0% { transform: translateX(-8%); }
-    100% { transform: translateX(8%); }
+/* ---------- الشاشة الرئيسية النظيفة (الكشف التدريجي: 5 بوابات فقط) ---------- */
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
 }
 
-/* =========================================
-   6. النوافذ الزجاجية المنبثقة للتفاصيل
-   ========================================= */
+.hub-card {
+  position: relative;
+  text-align: right;
+  padding: 22px 20px;
+  border-radius: var(--radius-xl);
+  background: var(--glass-bg-card);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.28s var(--ease-spring), border-color 0.22s ease, box-shadow 0.25s ease;
+}
+
+.hub-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(29, 78, 216, 0.26);
+  box-shadow: 0 16px 34px rgba(29, 78, 216, 0.10);
+}
+
+.hub-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hub-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  background: rgba(29, 78, 216, 0.09);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+}
+
+.hub-card h2 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.hub-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+/* ---------- التبويبات الأفقية المتوافقة مع اللمس والماوس والأسهم ---------- */
+.module-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.module-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.module-title-wrap h1 {
+  margin: 0;
+  font-size: 1.28rem;
+}
+
+.tabs-scroller-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid var(--glass-border-line);
+  border-radius: var(--radius-pill);
+  padding: 4px;
+}
+
+.pill-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 5px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: grab;
+  user-select: none;
+  padding: 1px 3px;
+}
+
+.pill-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.pill-tabs.is-dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+}
+
+.pill-tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.pill-tab:hover {
+  background: rgba(15, 23, 42, 0.045);
+  color: var(--text-primary);
+}
+
+.pill-tab.active {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 5px 14px var(--accent-glow);
+}
+
+.tab-arrow {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border-line);
+  background: #ffffff;
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.tab-arrow:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.tab-arrow.hidden-arrow {
+  display: none;
+}
+
+/* ---------- قوائم العناصر داخل لوحة التحكم ---------- */
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg-card);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--card-shadow);
+}
+
+.item-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 220px;
+  flex: 1 1 280px;
+}
+
+.item-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: #e2e8f0;
+  border: 1px solid var(--glass-border-line);
+  flex-shrink: 0;
+}
+
+.item-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.item-meta strong {
+  font-size: 0.96rem;
+  word-break: break-word;
+}
+
+.item-sub {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.item-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+/* ---------- النماذج والمدخلات ومفاتيح التبديل ---------- */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-group.full {
+  grid-column: 1 / -1;
+}
+
+.field-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.field-hint {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+}
+
+.glass-input, .glass-textarea, .glass-select {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border-line);
+  background: #ffffff;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-textarea {
+  min-height: 98px;
+  resize: vertical;
+}
+
+.glass-input:focus, .glass-textarea:focus, .glass-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* مفتاح تشغيل/إيقاف أنيق بأسلوب One UI 9 */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 15px;
+  border-radius: var(--radius-md);
+  background: var(--glass-bg-card);
+  border: 1px solid var(--glass-border-line);
+}
+
+.switch-row span {
+  font-size: 0.91rem;
+  font-weight: 600;
+}
+
+.switch-toggle {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 27px;
+  flex-shrink: 0;
+}
+
+.switch-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch-slider {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  background: #cbd5e1;
+  border-radius: var(--radius-pill);
+  transition: background 0.25s ease;
+}
+
+.switch-slider::before {
+  content: "";
+  position: absolute;
+  height: 21px;
+  width: 21px;
+  left: 3px;
+  bottom: 3px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+  transition: transform 0.25s var(--ease-spring);
+}
+
+.switch-toggle input:checked + .switch-slider {
+  background: var(--accent);
+}
+
+.switch-toggle input:checked + .switch-slider::before {
+  transform: translateX(21px);
+}
+
+/* ---------- أداة رفع الصور المضغوطة (WebP) مع التنظيف الفوري ---------- */
+.uploader-box {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed rgba(29, 78, 216, 0.28);
+  background: rgba(29, 78, 216, 0.035);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.uploader-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.uploader-preview {
+  width: 84px;
+  height: 84px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1px solid var(--glass-border-line);
+  background: #e2e8f0;
+}
+
+.uploader-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ---------- بطاقات قنوات التواصل ---------- */
+.contact-config-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+}
+
+.contact-config-card {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--glass-bg-card);
+  border: 1px solid var(--glass-border-line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contact-config-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* ---------- النوافذ المنبثقة (Modals) ---------- */
 .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background: rgba(4, 10, 24, 0.58);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 18px;
-    opacity: 0;
-    visibility: hidden;
-    transition: all 0.35s ease;
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  background: rgba(15, 23, 42, 0.38);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
 }
 
-.modal-backdrop.open {
-    opacity: 1;
-    visibility: visible;
+.glass-modal {
+  width: min(100%, 660px);
+  max-height: 88vh;
+  background: #ffffff;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: fadeUp 0.28s var(--ease-spring);
 }
 
-.modal-sheet {
-    background: var(--pod-bg);
-    backdrop-filter: blur(28px) saturate(190%);
-    -webkit-backdrop-filter: blur(28px) saturate(190%);
-    border: 1.5px solid var(--pod-border);
-    border-radius: 28px;
-    max-width: 450px;
-    width: 100%;
-    padding: 28px 22px 24px;
-    text-align: center;
-    position: relative;
-    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
-    transform: scale(0.9) translateY(25px);
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    color: var(--text-main);
+.glass-modal-sm {
+  width: min(100%, 420px);
 }
 
-.modal-backdrop.open .modal-sheet {
-    transform: scale(1) translateY(0);
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--glass-border-line);
 }
 
-.close-circle {
-    position: absolute;
-    top: 16px;
-    left: 16px;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: 1px solid var(--pod-border);
-    background: rgba(255, 255, 255, 0.25);
-    color: var(--text-main);
-    font-size: 1rem;
-    font-weight: 900;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.25s ease;
+.modal-head h3 {
+  margin: 0;
+  font-size: 1.06rem;
 }
 
-.close-circle:hover {
-    background: #ef4444;
-    color: #fff;
-    transform: rotate(90deg);
+.icon-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border-line);
+  background: #f8fafc;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
 }
 
-.modal-emblem {
-    width: 72px;
-    height: 72px;
-    border-radius: 22px;
-    margin: 0 auto 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2.1rem;
+.modal-body {
+  padding: 18px 20px 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.modal-heading {
-    font-size: 1.55rem;
-    font-weight: 900;
-    margin-bottom: 6px;
+.modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 6px;
 }
 
-.modal-description {
-    background: rgba(255, 255, 255, 0.22);
-    border: 1px solid var(--pod-border);
-    border-radius: 18px;
+.confirm-msg {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+}
+
+/* ---------- الإشعارات العائمة ---------- */
+.toast-stack {
+  position: fixed;
+  top: calc(var(--header-h) + 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 160;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(calc(100% - 28px), 420px);
+  pointer-events: none;
+}
+
+.toast {
+  padding: 11px 18px;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  border: 1px solid var(--glass-border-line);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+  font-size: 0.87rem;
+  font-weight: 600;
+  text-align: center;
+  animation: fadeUp 0.28s var(--ease-spring);
+}
+
+.toast-success { border-color: var(--success); color: var(--success); }
+.toast-error   { border-color: var(--danger); color: var(--danger); }
+
+.empty-state {
+  text-align: center;
+  padding: 34px 18px;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.notice-box {
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(29, 78, 216, 0.055);
+  border: 1px solid rgba(29, 78, 216, 0.17);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 720px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .glass-panel {
     padding: 16px;
-    font-size: 0.92rem;
-    line-height: 1.75;
-    font-weight: 700;
-    color: var(--text-main);
-    margin: 14px 0 16px;
-}
+    border-radius: 24px;
+  }
 
-.modal-tags {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px;
-    margin-bottom: 20px;
-}
-
-.tag-item {
-    background: rgba(255, 255, 255, 0.25);
-    border: 1px solid var(--pod-border);
-    padding: 4px 11px;
-    border-radius: 12px;
-    font-size: 0.75rem;
-    font-weight: 800;
-}
-
-.cta-visit-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    padding: 15px 22px;
-    background: linear-gradient(135deg, #0284c7, #2563eb);
-    color: #ffffff;
-    text-decoration: none;
-    font-size: 1.02rem;
-    font-weight: 900;
-    border-radius: 16px;
-    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
-    transition: transform 0.3s ease;
-}
-
-.cta-visit-btn:hover {
-    transform: translateY(-2px);
-}
-
-.cta-soon-box {
-    width: 100%;
-    padding: 14px 18px;
-    background: rgba(245, 158, 11, 0.22);
-    border: 1.5px dashed #f59e0b;
-    border-radius: 16px;
-    font-weight: 900;
-    font-size: 0.96rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-}
-
-/* تحسينات الشاشات الكبيرة */
-@media (min-width: 768px) {
-    .spatial-stage {
-        padding: 5vh 24px 290px;
-    }
-    .yemen-panorama {
-        height: 290px;
-    }
-    .spatial-pods-wrapper {
-        flex-direction: row;
-        max-width: 760px;
-        gap: 16px;
-    }
-    .pods-label {
-        display: none;
-    }
+  .admin-topbar {
+    padding: 14px;
+  }
 }

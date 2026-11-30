@@ -1,303 +1,125 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Rawi-ye | مؤسسة راوي الإعلامية الرقمية</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
-    <!-- ربط ملف المظهر CSS -->
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f2f6fd" />
+  <meta name="robots" content="noindex, nofollow" />
+
+  <title>لوحة التحكم | RAWI AL-SHAMAL</title>
+
+  <!-- الخطوط: IBM Plex Sans Arabic + Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./style.css" />
 </head>
-<body data-phase="day">
+<body>
 
-    <!-- 1. محرك السماء ذو الـ 4 طبقات المتداخلة لنعومة فائقة على الجوال -->
-    <div class="sky-engine">
-        <div class="sky-layer sky-dawn"></div>
-        <div class="sky-layer sky-day"></div>
-        <div class="sky-layer sky-sunset"></div>
-        <div class="sky-layer sky-night"></div>
-    </div>
+  <!-- خلفية النقوش الهندسية اليمنية الحية والزجاج النهاري اللؤلؤي -->
+  <div class="yemeni-backdrop" aria-hidden="true">
+    <div class="pearl-glow glow-sapphire"></div>
+    <div class="pearl-glow glow-amber"></div>
+    <div class="yemeni-pattern pattern-qamariya"></div>
+    <div class="yemeni-pattern pattern-star"></div>
+  </div>
 
-    <!-- 2. المدار الفلكي للشمس والقمر -->
-    <div class="celestial-orbit">
-        <div class="sun-orb"></div>
-        <div class="moon-orb"></div>
-    </div>
+  <!-- الهيدر العلوي النحيف جداً -->
+  <header class="slim-header" role="banner">
+    <button type="button" class="brand-en" id="adminHomeBrand" aria-label="العودة لرئيسية لوحة التحكم">
+      RAWI AL-SHAMAL
+    </button>
+  </header>
 
-    <!-- 3. لوحة الأنيميشن الحية (نجوم، سحب، طيور، يراعات مضيئة) -->
-    <canvas id="worldCanvas"></canvas>
+  <!-- حاوية الإشعارات العائمة -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-    <!-- 4. ضباب الجبال اليمنية المتحرك -->
-    <div class="mountain-mist"></div>
-
-    <!-- 5. الواجهة المكانية المندمجة في الخلفية (Spatial Frameless UI) -->
-    <main class="spatial-stage">
-        
-        <!-- الهوية العلوية المندمجة في السماء مباشرة -->
-        <header class="sky-identity">
-            <!-- تاج القمرية اليمنية المشع -->
-            <div class="qamariya-crown" onclick="advanceTimePhase()" title="تبديل المشهد">
-                <svg viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3" opacity="0.7"/>
-                    <polygon points="50,4 63,37 96,50 63,63 50,96 37,63 4,50 37,37" fill="rgba(251, 191, 36, 0.35)" stroke="#f59e0b" stroke-width="2.5"/>
-                    <polygon points="50,4 63,37 96,50 63,63 50,96 37,63 4,50 37,37" fill="rgba(56, 189, 248, 0.35)" stroke="#0284c7" stroke-width="2.5" transform="rotate(45 50 50)"/>
-                    <circle cx="50" cy="50" r="12" fill="#f59e0b"/>
-                </svg>
-            </div>
-
-            <div class="live-status-pill">
-                <span class="pulse-dot"></span>
-                <span>الكيان الإعلامي الرقمي</span>
-            </div>
-
-            <h1 class="hero-brand" dir="ltr">Rawi<span>-ye</span></h1>
-            <div class="hero-subtitle">مؤسسة راوي الإعلامية الرقمية</div>
-
-            <p class="hero-bio">
-                فضاء إعلامي ومعرفي يتشكل بهوية أصيلة ورؤية عالمية. بينما نضع اللمسات الأخيرة لإطلاق بوابتنا الأم، تواصل منصاتنا التابعة نبضها الحي.
-            </p>
-        </header>
-
-        <!-- كبسولات المشاريع الزجاجية العائمة -->
-        <section class="spatial-pods-wrapper" aria-label="المنصات والمشاريع التابعة">
-            <div class="pods-label">✦ استكشف منصاتنا ومشاريعنا التابعة ✦</div>
-
-            <!-- الكبسولة الأولى: الحجرية برس -->
-            <button class="spatial-pod" onclick="openModal('pressModal')">
-                <div class="pod-icon pod-icon-press">📰</div>
-                <div class="pod-body">
-                    <div class="pod-header">
-                        <span class="pod-title">الحجرية برس</span>
-                        <span class="pod-badge badge-live">● نشط الآن</span>
-                    </div>
-                    <div class="pod-sub">
-                        <span>صحيفة ومنصة إخبارية شاملة • للتفاصيل</span>
-                        <span class="pod-arrow">❮</span>
-                    </div>
-                </div>
-            </button>
-
-            <!-- الكبسولة الثانية: موسوعة ومكتبة الحجرية -->
-            <button class="spatial-pod" onclick="openModal('libraryModal')">
-                <div class="pod-icon pod-icon-library">🏛️</div>
-                <div class="pod-body">
-                    <div class="pod-header">
-                        <span class="pod-title">موسوعة ومكتبة الحجرية</span>
-                        <span class="pod-badge badge-soon">⏳ قريباً</span>
-                    </div>
-                    <div class="pod-sub">
-                        <span>موسوعة ومكتبة حرة مفتوحة المصدر</span>
-                        <span class="pod-arrow">❮</span>
-                    </div>
-                </div>
-            </button>
-        </section>
-
-    </main>
-
-    <!-- 6. بانوراما العمارة اليمنية والجبال والمدرجات (مكشوفة بالكامل في أسفل الشاشة) -->
-    <div class="yemen-panorama" id="yemenPanorama">
-        <svg class="panorama-svg" viewBox="0 0 600 250" preserveAspectRatio="xMidYMax slice">
-            <defs>
-                <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#fde047" stop-opacity="0.9"/>
-                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
-                </radialGradient>
-            </defs>
-
-            <!-- السلسلة الجبلية البعيدة -->
-            <path class="svg-mtn-1" d="M-20,250 L-20,115 Q85,35 195,95 T410,65 T620,105 L620,250 Z"/>
-            
-            <!-- قلعة تاريخية شامخة على القمة -->
-            <g transform="translate(365, 32)">
-                <rect class="svg-stone-dark" x="0" y="14" width="66" height="32"/>
-                <rect class="svg-stone" x="8" y="4" width="50" height="42"/>
-                <polygon class="svg-gypsum" points="8,4 14,0 20,4 26,0 32,4 38,0 44,4 50,0 58,4"/>
-                <rect class="svg-gypsum" x="0" y="15" width="66" height="2.5"/>
-                <path class="svg-stone-dark" d="M-6,16 Q0,10 6,16 L6,46 L-6,46 Z"/>
-                <path class="svg-stone-dark" d="M60,16 Q66,10 72,16 L72,46 L60,46 Z"/>
-                <circle class="svg-win" cx="24" cy="24" r="3.5"/>
-                <circle class="svg-win" cx="42" cy="24" r="3.5"/>
-                <circle class="svg-lantern" cx="33" cy="20" r="28" fill="url(#lanternGlow)"/>
-            </g>
-
-            <!-- الجبال الوسطى والمدرجات الزراعية اليمنية -->
-            <path class="svg-mtn-2" d="M-20,250 L-20,140 Q150,80 310,135 T620,115 L620,250 Z"/>
-            <path class="svg-terrace" opacity="0.45" d="M40,145 Q150,105 260,140 Z"/>
-            <path class="svg-terrace" opacity="0.35" d="M60,160 Q150,125 240,155 Z"/>
-
-            <!-- البيت اليمني 1 (يسار) -->
-            <g transform="translate(22, 108)">
-                <rect class="svg-stone" x="0" y="14" width="70" height="128"/>
-                <rect class="svg-stone-dark" x="-10" y="14" width="10" height="128"/>
-                <polygon class="svg-gypsum" points="0,14 7,5 14,14 21,5 28,14 35,5 42,14 49,5 56,14 63,5 70,14"/>
-                <rect class="svg-gypsum" x="-10" y="14" width="80" height="3.5"/>
-                <rect class="svg-gypsum" x="-10" y="54" width="80" height="2.5"/>
-                <rect class="svg-gypsum" x="-10" y="94" width="80" height="2.5"/>
-                <g transform="translate(11, 22)">
-                    <path class="svg-gypsum" d="M0,12 A10,10 0 0,1 20,12 Z"/>
-                    <path class="svg-qamariya" fill="#f59e0b" d="M2,11 A8,8 0 0,1 18,11 Z"/>
-                    <rect class="svg-win" x="2" y="14" width="16" height="10" stroke="#fff" stroke-width="1.5"/>
-                </g>
-                <g transform="translate(39, 22)">
-                    <path class="svg-gypsum" d="M0,12 A10,10 0 0,1 20,12 Z"/>
-                    <path class="svg-qamariya" fill="#38bdf8" d="M2,11 A8,8 0 0,1 18,11 Z"/>
-                    <rect class="svg-win" x="2" y="14" width="16" height="10" stroke="#fff" stroke-width="1.5"/>
-                </g>
-                <g transform="translate(11, 62)">
-                    <path class="svg-gypsum" d="M0,12 A10,10 0 0,1 20,12 Z"/>
-                    <path class="svg-qamariya" fill="#ec4899" d="M2,11 A8,8 0 0,1 18,11 Z"/>
-                    <rect class="svg-win" x="2" y="14" width="16" height="10" stroke="#fff" stroke-width="1.5"/>
-                </g>
-                <g transform="translate(39, 62)">
-                    <path class="svg-gypsum" d="M0,12 A10,10 0 0,1 20,12 Z"/>
-                    <path class="svg-qamariya" fill="#10b981" d="M2,11 A8,8 0 0,1 18,11 Z"/>
-                    <rect class="svg-win" x="2" y="14" width="16" height="10" stroke="#fff" stroke-width="1.5"/>
-                </g>
-            </g>
-
-            <!-- البيت اليمني 2 (يسار الوسط) -->
-            <g transform="translate(110, 128)">
-                <rect class="svg-stone-dark" x="0" y="12" width="66" height="110"/>
-                <polygon class="svg-gypsum" points="0,12 8,4 16,12 24,4 32,12 40,4 48,12 56,4 66,12"/>
-                <rect class="svg-gypsum" x="0" y="12" width="66" height="3"/>
-                <rect class="svg-gypsum" x="0" y="52" width="66" height="2.5"/>
-                <g transform="translate(19, 20)">
-                    <path class="svg-gypsum" d="M0,14 A14,14 0 0,1 28,14 Z"/>
-                    <path class="svg-qamariya" fill="#fbbf24" d="M2,13 A12,12 0 0,1 26,13 Z"/>
-                    <rect class="svg-win" x="3" y="16" width="22" height="9" stroke="#fff" stroke-width="1.5"/>
-                </g>
-                <rect class="svg-win" x="14" y="60" width="14" height="13" stroke="#fff" stroke-width="1.5"/>
-                <rect class="svg-win" x="38" y="60" width="14" height="13" stroke="#fff" stroke-width="1.5"/>
-            </g>
-
-            <!-- الدار اليمنية الكبرى (في قلب الشاشة) -->
-            <g transform="translate(198, 92)">
-                <circle class="svg-lantern" cx="45" cy="50" r="60" fill="url(#lanternGlow)"/>
-                <rect class="svg-stone" x="0" y="16" width="88" height="142"/>
-                <rect class="svg-stone-dark" x="88" y="16" width="14" height="142"/>
-                <polygon class="svg-gypsum" points="0,16 7,5 14,16 21,5 28,16 35,5 42,16 49,5 56,16 63,5 70,16 77,5 88,16"/>
-                <rect class="svg-gypsum" x="0" y="16" width="102" height="4"/>
-                <rect class="svg-gypsum" x="0" y="58" width="102" height="3"/>
-                <rect class="svg-gypsum" x="0" y="98" width="102" height="3"/>
-                <g transform="translate(26, 24)">
-                    <path class="svg-gypsum" d="M0,17 A18,18 0 0,1 36,17 Z"/>
-                    <path class="svg-qamariya" fill="#f97316" d="M2,16 A16,16 0 0,1 34,16 Z"/>
-                    <rect class="svg-win" x="3" y="19" width="30" height="10" stroke="#fff" stroke-width="1.5"/>
-                </g>
-                <g transform="translate(14, 66)">
-                    <path class="svg-gypsum" d="M0,12 A10,10 0 0,1 20,12 Z"/>
-                    <path class="svg-qamariya" fill="#a855f7" d="M2,11 A8,8 0 0,1 18,11 Z"/>
-                    <rect class="svg-win" x="2" y="14" width="16" height="10" stroke="#fff" stroke-width="1.5"/>
-                </g>
-                <g transform="translate(54, 66)">
-                    <path class="svg-gypsum" d="M0,12 A10,10 0 0,1 20,12 Z"/>
-                    <path class="svg-qamariya" fill="#06b6d4" d="M2,11 A8,8 0 0,1 18,11 Z"/>
-                    <rect class="svg-win" x="2" y="14" width="16" height="10" stroke="#fff" stroke-width="1.5"/>
-                </g>
-                <rect class="svg-win" x="18" y="106" width="16" height="15" stroke="#fff" stroke-width="1.5"/>
-                <rect class="svg-win" x="54" y="106" width="16" height="15" stroke="#fff" stroke-width="1.5"/>
-            </g>
-
-            <!-- البيت اليمني 4 (يمين الوسط) -->
-            <g transform="translate(318, 120)">
-                <rect class="svg-stone-dark" x="0" y="14" width="76" height="116"/>
-                <rect class="svg-stone" x="76" y="14" width="10" height="116"/>
-                <polygon class="svg-gypsum" points="0,14 8,5 16,14 24,5 32,14 40,5 48,14 56,5 64,14 76,5 76,14"/>
-                <rect class="svg-gypsum" x="0" y="14" width="86" height="3.5"/>
-                <rect class="svg-gypsum" x="0" y="56" width="86" height="2.5"/>
-                <g transform="translate(13, 23)">
-                    <path class="svg-gypsum" d="M0,12 A10,10 0 0,1 20,12 Z"/>
-                    <path class="svg-qamariya" fill="#10b981" d="M2,11 A8,8 0 0,1 18,11 Z"/>
-                    <rect class="svg-win" x="2" y="14" width="16" height="10" stroke="#fff" stroke-width="1.5"/>
-                </g>
-                <g transform="translate(43, 23)">
-                    <path class="svg-gypsum" d="M0,12 A10,10 0 0,1 20,12 Z"/>
-                    <path class="svg-qamariya" fill="#eab308" d="M2,11 A8,8 0 0,1 18,11 Z"/>
-                    <rect class="svg-win" x="2" y="14" width="16" height="10" stroke="#fff" stroke-width="1.5"/>
-                </g>
-                <rect class="svg-win" x="16" y="65" width="16" height="14" stroke="#fff" stroke-width="1.5"/>
-                <rect class="svg-win" x="44" y="65" width="16" height="14" stroke="#fff" stroke-width="1.5"/>
-            </g>
-
-            <!-- البيت اليمني 5 (أقصى اليمين) -->
-            <g transform="translate(490, 102)">
-                <rect class="svg-stone" x="0" y="15" width="80" height="135"/>
-                <rect class="svg-stone-dark" x="80" y="15" width="14" height="135"/>
-                <polygon class="svg-gypsum" points="0,15 8,5 16,15 24,5 32,15 40,5 48,15 56,5 64,15 72,5 80,15"/>
-                <rect class="svg-gypsum" x="0" y="15" width="94" height="3.5"/>
-                <rect class="svg-gypsum" x="0" y="55" width="94" height="3"/>
-                <rect class="svg-gypsum" x="0" y="95" width="94" height="3"/>
-                <g transform="translate(14, 24)">
-                    <path class="svg-gypsum" d="M0,12 A10,10 0 0,1 20,12 Z"/>
-                    <path class="svg-qamariya" fill="#ec4899" d="M2,11 A8,8 0 0,1 18,11 Z"/>
-                    <rect class="svg-win" x="2" y="14" width="16" height="10" stroke="#fff" stroke-width="1.5"/>
-                </g>
-                <g transform="translate(46, 24)">
-                    <path class="svg-gypsum" d="M0,12 A10,10 0 0,1 20,12 Z"/>
-                    <path class="svg-qamariya" fill="#38bdf8" d="M2,11 A8,8 0 0,1 18,11 Z"/>
-                    <rect class="svg-win" x="2" y="14" width="16" height="10" stroke="#fff" stroke-width="1.5"/>
-                </g>
-            </g>
-
-            <!-- التلال الأمامية -->
-            <path class="svg-mtn-3" d="M-20,250 L-20,202 Q150,175 310,198 T620,188 L620,250 Z"/>
+  <!-- بوابة تسجيل الدخول الآمنة عبر Google -->
+  <section class="auth-stage" id="authGate">
+    <div class="glass-panel auth-card">
+      <span class="badge badge-accent">بوابة الإدارة المحمية</span>
+      <h1 class="auth-title">لوحة تحكم راوي الشمال</h1>
+      <p class="auth-desc" id="authStatusMsg">
+        سجّل الدخول بحساب Google المعتمد للتحكم الكامل بجميع أقسام المنصة والكتب والمشاريع والإعدادات.
+      </p>
+      <button type="button" class="btn btn-primary btn-full" id="googleSignInBtn">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path d="M21.35 11.1H12v2.92h5.35c-.23 1.47-1.66 4.31-5.35 4.31-3.22 0-5.85-2.67-5.85-5.96S8.78 6.41 12 6.41c1.83 0 3.06.78 3.76 1.45l2.56-2.48C16.68 3.84 14.54 2.9 12 2.9 6.97 2.9 2.9 6.97 2.9 12s4.07 9.1 9.1 9.1c5.25 0 8.73-3.69 8.73-8.89 0-.6-.06-1.05-.14-1.11z"/>
         </svg>
+        <span>تسجيل الدخول بحساب Google</span>
+      </button>
+      <button type="button" class="btn btn-full hidden" id="authSwitchAccountBtn">
+        تبديل حساب Google
+      </button>
     </div>
+  </section>
 
-    <!-- 7. نافذة تفاصيل الحجرية برس -->
-    <div class="modal-backdrop" id="pressModal" onclick="closeOnBackdrop(event, 'pressModal')">
-        <div class="modal-sheet">
-            <button class="close-circle" onclick="closeModal('pressModal')" aria-label="إغلاق">✕</button>
-            <div class="modal-emblem pod-icon-press">📰</div>
-            <h2 class="modal-heading">الحجرية برس</h2>
-            <span class="pod-badge badge-live">● منصة إخبارية نشطة</span>
+  <!-- غلاف لوحة التحكم (يظهر فقط بعد التحقق من الصلاحية) -->
+  <main class="admin-shell hidden" id="adminShell" role="main">
 
-            <p class="modal-description">
-                صحيفة ومنصة إخبارية رقمية شاملة تابعة لمؤسسة <strong>Rawi-ye</strong>. تنطلق برؤية صحفية معاصرة لتقديم تغطية إخبارية موثوقة، تقارير ميدانية معمقة، وتحليلات رصينة تواكب الأحداث على مدار الساعة بمهنية وموضوعية عالية.
-            </p>
-
-            <div class="modal-tags">
-                <span class="tag-item">⚡ تغطيات إخبارية مستمرة</span>
-                <span class="tag-item">🔍 تقارير وتحليلات</span>
-                <span class="tag-item">🌐 صحافة رقمية حديثة</span>
-            </div>
-
-            <a href="https://hujariyapress.rawi-ye.com" target="_blank" rel="noopener noreferrer" class="cta-visit-btn">
-                <span>زيارة موقع الحجرية برس</span>
-                <span>↗</span>
-            </a>
+    <!-- الشريط العلوي المدمج للمشرف -->
+    <section class="glass-panel admin-topbar">
+      <div class="admin-user-info">
+        <div class="admin-avatar" id="adminAvatar">ر</div>
+        <div>
+          <strong class="admin-name" id="adminDisplayName">المشرف</strong>
+          <div class="admin-email-row">
+            <span id="adminEmailText"></span>
+            <span class="badge badge-success" id="adminRoleBadge">مالك المنصة</span>
+          </div>
         </div>
+      </div>
+
+      <div class="admin-top-actions">
+        <button type="button" class="btn btn-sm hidden" id="pendingSupportAlertBtn" title="رسائل داعمين بانتظار المراجعة">
+          🔔 <span id="pendingSupportCount">0</span> رسالة جديدة
+        </button>
+        <a href="https://rawi-ye.com/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">
+          معاينة الموقع ↗
+        </a>
+        <button type="button" class="btn btn-sm btn-danger-soft" id="adminSignOutBtn">
+          خروج
+        </button>
+      </div>
+    </section>
+
+    <!-- المحتوى المتغير (الرئيسية النظيفة أو القسم المختار) -->
+    <div id="adminRoot" class="admin-root"></div>
+
+  </main>
+
+  <!-- نافذة التحرير والإضافة الزجاجية الموحدة -->
+  <div class="modal-backdrop hidden" id="editorModalBackdrop">
+    <div class="glass-modal glass-modal-lg" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle">
+      <div class="modal-head">
+        <h3 id="editorModalTitle">إضافة عنصر</h3>
+        <button type="button" class="icon-close" id="closeEditorModal" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body" id="editorModalBody"></div>
     </div>
+  </div>
 
-    <!-- 8. نافذة تفاصيل موسوعة ومكتبة الحجرية -->
-    <div class="modal-backdrop" id="libraryModal" onclick="closeOnBackdrop(event, 'libraryModal')">
-        <div class="modal-sheet">
-            <button class="close-circle" onclick="closeModal('libraryModal')" aria-label="إغلاق">✕</button>
-            <div class="modal-emblem pod-icon-library">🏛️</div>
-            <h2 class="modal-heading">موسوعة ومكتبة الحجرية</h2>
-            <span class="pod-badge badge-soon">⏳ مشروع معرفي قيد التجهيز</span>
-
-            <p class="modal-description">
-                مكتبة وموسوعة حرة مفتوحة المصدر تابعة لمؤسسة <strong>Rawi-ye</strong>. يهدف هذا المشروع المعرفي إلى بناء أرشيف رقمي شامل ومفتوح يوثق التاريخ، الثقافة، الأدب، والعلوم، ويوفر للباحثين والقراء مصدراً معرفياً حراً ومتاحاً للجميع.
-            </p>
-
-            <div class="modal-tags">
-                <span class="tag-item">📖 مكتبة رقمية شاملة</span>
-                <span class="tag-item">🔓 موسوعة حرة مفتوحة المصدر</span>
-                <span class="tag-item">🏺 توثيق التراث والمعرفة</span>
-            </div>
-
-            <div class="cta-soon-box">
-                <span>✨</span>
-                <span>ترقبوا الإطلاق الرسمي قريباً</span>
-            </div>
+  <!-- نافذة التأكيد السريع (قبل الحذف أو الاستيراد) -->
+  <div class="modal-backdrop hidden" id="confirmModalBackdrop">
+    <div class="glass-modal glass-modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <div class="modal-head">
+        <h3 id="confirmModalTitle">تأكيد الإجراء</h3>
+        <button type="button" class="icon-close" id="closeConfirmModal" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-msg" id="confirmModalMsg"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger" id="confirmProceedBtn">تأكيد</button>
+          <button type="button" class="btn" id="confirmCancelBtn">إلغاء</button>
         </div>
+      </div>
     </div>
+  </div>
 
-    <!-- ربط ملف المحرك JavaScript -->
-    <script src="script.js"></script>
+  <!-- مدخل مخفي لاستيراد ملف النسخة الاحتياطية JSON -->
+  <input type="file" id="backupImportInput" accept="application/json,.json" class="hidden" />
+
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

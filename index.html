@@ -13,6 +13,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
+  <!-- مكتبة الأيقونات العالمية Lucide Vector Icons -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -21,6 +24,7 @@
   <div class="yemeni-backdrop" aria-hidden="true">
     <div class="pearl-glow glow-sapphire"></div>
     <div class="pearl-glow glow-amber"></div>
+    <div class="pearl-glow glow-mint"></div>
     <div class="yemeni-pattern pattern-qamariya"></div>
     <div class="yemeni-pattern pattern-star"></div>
   </div>
@@ -38,19 +42,21 @@
   <!-- بوابة تسجيل الدخول الآمنة عبر Google -->
   <section class="auth-stage" id="authGate">
     <div class="glass-panel auth-card">
+      <div class="auth-emblem">
+        <i data-lucide="shield-check"></i>
+      </div>
       <span class="badge badge-accent">بوابة الإدارة المحمية</span>
       <h1 class="auth-title">لوحة تحكم راوي الشمال</h1>
       <p class="auth-desc" id="authStatusMsg">
-        سجّل الدخول بحساب Google المعتمد للتحكم الكامل بجميع أقسام المنصة والكتب والمشاريع والإعدادات.
+        سجّل الدخول بحساب Google المعتمد للتحكم الكامل بجميع أقسام المنصة والكتب والمشاريع وإعدادات الفهرسة.
       </p>
       <button type="button" class="btn btn-primary btn-full" id="googleSignInBtn">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-          <path d="M21.35 11.1H12v2.92h5.35c-.23 1.47-1.66 4.31-5.35 4.31-3.22 0-5.85-2.67-5.85-5.96S8.78 6.41 12 6.41c1.83 0 3.06.78 3.76 1.45l2.56-2.48C16.68 3.84 14.54 2.9 12 2.9 6.97 2.9 2.9 6.97 2.9 12s4.07 9.1 9.1 9.1c5.25 0 8.73-3.69 8.73-8.89 0-.6-.06-1.05-.14-1.11z"/>
-        </svg>
+        <i data-lucide="log-in"></i>
         <span>تسجيل الدخول بحساب Google</span>
       </button>
       <button type="button" class="btn btn-full hidden" id="authSwitchAccountBtn">
-        تبديل حساب Google
+        <i data-lucide="refresh-cw"></i>
+        <span>تبديل حساب Google</span>
       </button>
     </div>
   </section>
@@ -61,30 +67,35 @@
     <!-- الشريط العلوي المدمج للمشرف -->
     <section class="glass-panel admin-topbar">
       <div class="admin-user-info">
-        <div class="admin-avatar" id="adminAvatar">ر</div>
-        <div>
+        <div class="admin-avatar" id="adminAvatar">
+          <i data-lucide="user"></i>
+        </div>
+        <div class="admin-identity">
           <strong class="admin-name" id="adminDisplayName">المشرف</strong>
           <div class="admin-email-row">
             <span id="adminEmailText"></span>
-            <span class="badge badge-success" id="adminRoleBadge">مالك المنصة</span>
+            <span class="badge badge-success" id="adminRoleBadge">المالك الدائم</span>
           </div>
         </div>
       </div>
 
       <div class="admin-top-actions">
-        <button type="button" class="btn btn-sm hidden" id="pendingSupportAlertBtn" title="رسائل داعمين بانتظار المراجعة">
-          🔔 <span id="pendingSupportCount">0</span> رسالة جديدة
+        <button type="button" class="btn btn-sm btn-warning-soft hidden" id="pendingSupportAlertBtn" title="رسائل داعمين بانتظار المراجعة">
+          <i data-lucide="bell-ring"></i>
+          <span><strong id="pendingSupportCount">0</strong> بانتظار المراجعة</span>
         </button>
-        <a href="https://rawi-ye.com/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">
-          معاينة الموقع ↗
-        </a>
+        <button type="button" class="btn btn-sm" id="previewSiteBtn">
+          <i data-lucide="external-link"></i>
+          <span>معاينة الموقع</span>
+        </button>
         <button type="button" class="btn btn-sm btn-danger-soft" id="adminSignOutBtn">
-          خروج
+          <i data-lucide="log-out"></i>
+          <span>خروج</span>
         </button>
       </div>
     </section>
 
-    <!-- المحتوى المتغير (الرئيسية النظيفة أو القسم المختار) -->
+    <!-- المحتوى المتغير (بوابات الكشف التدريجي أو القسم المختار) -->
     <div id="adminRoot" class="admin-root"></div>
 
   </main>
@@ -94,24 +105,32 @@
     <div class="glass-modal glass-modal-lg" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle">
       <div class="modal-head">
         <h3 id="editorModalTitle">إضافة عنصر</h3>
-        <button type="button" class="icon-close" id="closeEditorModal" aria-label="إغلاق">✕</button>
+        <button type="button" class="icon-close" id="closeEditorModal" aria-label="إغلاق">
+          <i data-lucide="x"></i>
+        </button>
       </div>
       <div class="modal-body" id="editorModalBody"></div>
     </div>
   </div>
 
-  <!-- نافذة التأكيد السريع (قبل الحذف أو الاستيراد) -->
+  <!-- نافذة التأكيد الصارمة (تظهر قبل أي قرار أو حفظ أو حذف أو مغادرة) -->
   <div class="modal-backdrop hidden" id="confirmModalBackdrop">
     <div class="glass-modal glass-modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
       <div class="modal-head">
         <h3 id="confirmModalTitle">تأكيد الإجراء</h3>
-        <button type="button" class="icon-close" id="closeConfirmModal" aria-label="إغلاق">✕</button>
+        <button type="button" class="icon-close" id="closeConfirmModal" aria-label="إغلاق">
+          <i data-lucide="x"></i>
+        </button>
       </div>
       <div class="modal-body">
+        <div class="confirm-icon-wrap" id="confirmModalIconWrap">
+          <i data-lucide="shield-alert"></i>
+        </div>
         <p class="confirm-msg" id="confirmModalMsg"></p>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-danger" id="confirmProceedBtn">تأكيد</button>
-          <button type="button" class="btn" id="confirmCancelBtn">إلغاء</button>
+        <div class="confirm-detail-pill hidden" id="confirmModalDetail"></div>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-primary" id="confirmProceedBtn">تأكيد وتنفيذ</button>
+          <button type="button" class="btn" id="confirmCancelBtn">تراجع</button>
         </div>
       </div>
     </div>

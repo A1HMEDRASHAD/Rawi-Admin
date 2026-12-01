@@ -1,7 +1,8 @@
 /* =========================================================
    RAWI AL-SHAMAL — Admin Control Panel Engine
-   Firebase v10 Modular + Progressive Disclosure + Auto WebP
-   Image Compression & Instant Orphan Cleanup + Full Backup
+   Firebase v10 Modular + Lucide Vector Icons + Strict Action
+   Confirmations + Auto WebP Compression & Orphan Cleanup
+   + Dynamic sitemap.xml Generator + Full JSON Backup
    ========================================================= */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -37,6 +38,7 @@ const firebaseConfig = {
 };
 
 const OWNER_EMAIL = "rawialshamal@gmail.com";
+const PUBLIC_SITE_URL = "https://rawi-ye.com";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -53,7 +55,7 @@ const DEFAULT_SETTINGS = {
   supportNote: "مساهمتك الطوعية تدعم استمرارية الكتابة الأدبية وتطوير الأدوات والمشاريع التقنية المفتوحة.",
   supportCheckoutUrl: "",
   legalText: [
-    "1. طبيعة المنتجات: جميع الكتب المعروضة في المتجر هي منتجات رقمية (ملفات PDF) تُسلَّم إلكترونياً فور إتمام الطلب، ولا تتطلب شحناً مادياً.",
+    "1. طبيعة المنتجات: جميع الكتب المعروضة في المتجر هي منتجات رقمية (ملفات PDF) تُسلَّم إلكترونياً وفوراً بعد إتمام الطلب، ولا تتطلب شحناً مادياً.",
     "2. معالجة المدفوعات: تتم معالجة المبيعات والمساهمات عبر بوابة دفع عالمية آمنة ومشفّرة تدعم البطاقات البنكية العالمية (Visa / Mastercard) وApple Pay وPayPal.",
     "3. سياسة المساهمات والرعاية: جميع المساهمات المقدمة عبر صفحة (دعم راوي الشمال) أو (مشاريع تحتاج رعاية) هي إكراميات طوعية تُدفع لمرة واحدة فقط بالمبلغ الذي يختاره الداعم بحرية، وليست اشتراكاً شهرياً متكرراً، ولا يترتب عليها تسليم سلعة مادية.",
     "4. حقوق الملكية والنشر: جميع الحقوق الأدبية والتقنية محفوظة لراوي الشمال ولأصحاب الأعمال المنشورة بالتعاون مع الجهات الخارجية."
@@ -90,20 +92,20 @@ const SECTION_LABELS = {
 };
 
 const CONTACT_META = {
-  email:     { label: "البريد الإلكتروني", icon: "✉️", placeholder: "name@example.com" },
-  whatsapp:  { label: "واتساب", icon: "💬", placeholder: "9665xxxxxxxx" },
-  telegram:  { label: "تيليجرام", icon: "✈️", placeholder: "@username أو الرابط" },
-  signal:    { label: "سيجنال", icon: "🔒", placeholder: "رابط حساب Signal" },
-  x:         { label: "إكس (X)", icon: "𝕏", placeholder: "https://x.com/..." },
-  facebook:  { label: "فيسبوك", icon: "📘", placeholder: "https://facebook.com/..." },
-  instagram: { label: "إنستغرام", icon: "📸", placeholder: "https://instagram.com/..." },
-  threads:   { label: "ثريدز", icon: "🧵", placeholder: "https://threads.net/@..." },
-  tiktok:    { label: "تيك توك", icon: "🎵", placeholder: "https://tiktok.com/@..." },
-  youtube:   { label: "يوتيوب", icon: "▶️", placeholder: "https://youtube.com/@..." },
-  snapchat:  { label: "سناب شات", icon: "👻", placeholder: "https://snapchat.com/add/..." },
-  github:    { label: "جيت هاب", icon: "💻", placeholder: "https://github.com/..." },
-  linkedin:  { label: "لينكدإن", icon: "💼", placeholder: "https://linkedin.com/in/..." },
-  goodreads: { label: "جودريدز", icon: "📚", placeholder: "https://goodreads.com/..." }
+  email:     { label: "البريد الإلكتروني", icon: "mail", placeholder: "name@example.com" },
+  whatsapp:  { label: "واتساب", icon: "message-circle", placeholder: "9665xxxxxxxx" },
+  telegram:  { label: "تيليجرام", icon: "send", placeholder: "@username أو الرابط" },
+  signal:    { label: "سيجنال", icon: "shield", placeholder: "رابط حساب Signal" },
+  x:         { label: "إكس (X)", icon: "at-sign", placeholder: "https://x.com/..." },
+  facebook:  { label: "فيسبوك", icon: "facebook", placeholder: "https://facebook.com/..." },
+  instagram: { label: "إنستغرام", icon: "instagram", placeholder: "https://instagram.com/..." },
+  threads:   { label: "ثريدز", icon: "hash", placeholder: "https://threads.net/@..." },
+  tiktok:    { label: "تيك توك", icon: "music-2", placeholder: "https://tiktok.com/@..." },
+  youtube:   { label: "يوتيوب", icon: "youtube", placeholder: "https://youtube.com/@..." },
+  snapchat:  { label: "سناب شات", icon: "ghost", placeholder: "https://snapchat.com/add/..." },
+  github:    { label: "جيت هاب", icon: "github", placeholder: "https://github.com/..." },
+  linkedin:  { label: "لينكدإن", icon: "linkedin", placeholder: "https://linkedin.com/in/..." },
+  goodreads: { label: "جودريدز", icon: "book-marked", placeholder: "https://goodreads.com/..." }
 };
 
 const PROJECT_CATEGORIES = {
@@ -137,11 +139,10 @@ const state = {
   supports: [],
   wall: [],
   mediaCache: new Map(),
-  // تتبع الصور المؤقتة المرفوعة داخل نافذة التحرير لتنظيفها تلقائياً عند الإلغاء
   editorSession: null
 };
 
-// ---------- 4. عناصر الواجهة الثابتة ----------
+// ---------- 4. العناصر الثابتة في الواجهة ----------
 const authGate = document.getElementById("authGate");
 const authStatusMsg = document.getElementById("authStatusMsg");
 const googleSignInBtn = document.getElementById("googleSignInBtn");
@@ -154,6 +155,7 @@ const adminEmailText = document.getElementById("adminEmailText");
 const adminRoleBadge = document.getElementById("adminRoleBadge");
 const pendingSupportAlertBtn = document.getElementById("pendingSupportAlertBtn");
 const pendingSupportCount = document.getElementById("pendingSupportCount");
+const previewSiteBtn = document.getElementById("previewSiteBtn");
 const toastStack = document.getElementById("toastStack");
 
 const editorBackdrop = document.getElementById("editorModalBackdrop");
@@ -162,13 +164,15 @@ const editorBody = document.getElementById("editorModalBody");
 
 const confirmBackdrop = document.getElementById("confirmModalBackdrop");
 const confirmTitle = document.getElementById("confirmModalTitle");
+const confirmIconWrap = document.getElementById("confirmModalIconWrap");
 const confirmMsg = document.getElementById("confirmModalMsg");
+const confirmDetail = document.getElementById("confirmModalDetail");
 const confirmProceedBtn = document.getElementById("confirmProceedBtn");
 const backupImportInput = document.getElementById("backupImportInput");
 
 let pendingConfirmAction = null;
 
-// ---------- 5. أدوات مساعدة عامة ----------
+// ---------- 5. أدوات الأمان والتنسيق والإشعارات ----------
 function esc(str = "") {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -176,6 +180,26 @@ function esc(str = "") {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+function renderLucideIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === "function") {
+    window.lucide.createIcons();
+  }
+}
+
+function safeUrl(raw) {
+  if (!raw) return "";
+  const v = String(raw).trim();
+  if (!v || /^(javascript|data|vbscript):/i.test(v)) return "";
+  try {
+    const full = /^(https?:\/\/|mailto:|tel:)/i.test(v) ? v : "https://" + v;
+    const parsed = new URL(full);
+    if (!["https:", "http:", "mailto:", "tel:"].includes(parsed.protocol)) return "";
+    return parsed.href;
+  } catch {
+    return "";
+  }
 }
 
 function showToast(msg, type = "info") {
@@ -197,11 +221,34 @@ function formatDate(ts) {
   return new Intl.DateTimeFormat("ar-SA", { year: "numeric", month: "short", day: "numeric" }).format(d);
 }
 
-function openConfirm(title, msg, onConfirm) {
+// نافذة التأكيد المشددة قبل أي إجراء (حفظ / حذف / اعتماد / خروج / تصدير / استيراد)
+function openConfirm({
+  title = "تأكيد الإجراء",
+  message = "",
+  detail = "",
+  proceedLabel = "تأكيد وتنفيذ",
+  icon = "shield-check",
+  tone = "primary", // primary | warning | danger
+  onConfirm
+}) {
   confirmTitle.textContent = title;
-  confirmMsg.textContent = msg;
+  confirmMsg.textContent = message;
+  confirmProceedBtn.textContent = proceedLabel;
+
+  confirmProceedBtn.className = `btn ${tone === "danger" ? "btn-danger" : "btn-primary"}`;
+  confirmIconWrap.className = `confirm-icon-wrap ${tone === "danger" ? "is-danger" : tone === "warning" ? "is-warning" : ""}`;
+  confirmIconWrap.innerHTML = `<i data-lucide="${esc(icon)}"></i>`;
+
+  if (detail) {
+    confirmDetail.textContent = detail;
+    confirmDetail.classList.remove("hidden");
+  } else {
+    confirmDetail.classList.add("hidden");
+  }
+
   pendingConfirmAction = onConfirm;
   confirmBackdrop.classList.remove("hidden");
+  renderLucideIcons();
 }
 
 function closeConfirm() {
@@ -213,7 +260,9 @@ function closeConfirm() {
 function renderHorizontalTabs(tabs, activeVal) {
   return `
     <div class="tabs-scroller-wrap">
-      <button type="button" class="tab-arrow prev hidden-arrow" aria-label="لليمين">›</button>
+      <button type="button" class="tab-arrow prev hidden-arrow" aria-label="لليمين" title="لليمين">
+        <i data-lucide="chevron-right"></i>
+      </button>
       <div class="pill-tabs" role="tablist">
         ${tabs.map((t) => `
           <button
@@ -225,7 +274,9 @@ function renderHorizontalTabs(tabs, activeVal) {
           >${esc(t.label)}</button>
         `).join("")}
       </div>
-      <button type="button" class="tab-arrow next hidden-arrow" aria-label="لليسار">‹</button>
+      <button type="button" class="tab-arrow next hidden-arrow" aria-label="لليسار" title="لليسار">
+        <i data-lucide="chevron-left"></i>
+      </button>
     </div>
   `;
 }
@@ -244,7 +295,7 @@ function bindHorizontalTabs(root = document) {
     };
 
     syncArrows();
-    setTimeout(syncArrows, 100);
+    setTimeout(syncArrows, 120);
     window.addEventListener("resize", syncArrows, { passive: true });
 
     prevBtn?.addEventListener("click", () => track.scrollBy({ left: 190, behavior: "smooth" }));
@@ -293,14 +344,19 @@ function bindHorizontalTabs(root = document) {
         dragged = false;
       }
     }, true);
+
+    const activeTab = track.querySelector(".pill-tab.active");
+    if (activeTab) {
+      activeTab.scrollIntoView({ behavior: "instant", inline: "nearest", block: "nearest" });
+    }
   });
 }
 
-// ---------- 7. محرك ضغط الصور (WebP) + التنظيف التلقائي الفوري من Firestore ----------
+// ---------- 7. محرك ضغط الصور (WebP) + التنظيف الفوري من Firestore ----------
 async function compressImageToWebP(file, maxDim = 1200, quality = 0.80) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error("تعذر قراءة الصورة"));
+    reader.onerror = () => reject(new Error("تعذر قراءة ملف الصورة"));
     reader.onload = () => {
       const img = new Image();
       img.onerror = () => reject(new Error("ملف صورة غير صالح"));
@@ -321,12 +377,13 @@ async function compressImageToWebP(file, maxDim = 1200, quality = 0.80) {
         if (!dataUrl.startsWith("data:image/webp")) {
           dataUrl = canvas.toDataURL("image/jpeg", quality);
         }
-        // ضمان بقاء حجم المستند أصغر بكثير من حد Firestore (1MB)
+
         let q = quality;
         while (dataUrl.length > 680000 && q > 0.35) {
           q -= 0.12;
           dataUrl = canvas.toDataURL("image/webp", q);
         }
+
         const kb = Math.round((dataUrl.length * 0.75) / 1024);
         resolve({ dataUrl, width, height, kb });
       };
@@ -373,13 +430,13 @@ async function resolveMediaUrl(mediaId, fallbackUrl = "") {
       // تجاهل
     }
   }
-  return fallbackUrl || "";
+  return safeUrl(fallbackUrl) || "";
 }
 
-function thumbTag(mediaId, fallbackUrl, alt = "") {
-  const ph = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23e2e8f0'/%3E%3C/svg%3E";
-  const src = mediaId && state.mediaCache.has(mediaId) ? state.mediaCache.get(mediaId) : (fallbackUrl || ph);
-  return `<img src="${esc(src)}" ${mediaId ? `data-media-id="${esc(mediaId)}"` : ""} data-fallback="${esc(fallbackUrl || "")}" alt="${esc(alt)}" class="item-thumb" loading="lazy" />`;
+function thumbTag(mediaId, fallbackUrl, alt = "", isBook = false) {
+  const ph = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23eaf0f9'/%3E%3C/svg%3E";
+  const src = mediaId && state.mediaCache.has(mediaId) ? state.mediaCache.get(mediaId) : (safeUrl(fallbackUrl) || ph);
+  return `<img src="${esc(src)}" ${mediaId ? `data-media-id="${esc(mediaId)}"` : ""} data-fallback="${esc(safeUrl(fallbackUrl) || "")}" alt="${esc(alt)}" class="item-thumb ${isBook ? "book-thumb" : ""}" loading="lazy" />`;
 }
 
 async function hydrateMedia(container = document) {
@@ -394,13 +451,13 @@ async function hydrateMedia(container = document) {
   await Promise.allSettled(tasks);
 }
 
-// ---------- 8. إدارة نافذة التحرير مع التنظيف الفوري للصور عند التراجع ----------
+// ---------- 8. مكون رفع الصور المضغوطة وإدارة نافذة التحرير ----------
 function renderImageUploaderField({ label = "الصورة", mediaId = "", fallbackUrl = "" }) {
   const hasImg = !!(mediaId || fallbackUrl);
-  const previewSrc = mediaId && state.mediaCache.has(mediaId) ? state.mediaCache.get(mediaId) : fallbackUrl;
+  const previewSrc = mediaId && state.mediaCache.has(mediaId) ? state.mediaCache.get(mediaId) : safeUrl(fallbackUrl);
   return `
     <div class="field-group full">
-      <label class="field-label">${esc(label)} (تُضغط تلقائياً لصيغة WebP وتُحذف فورياً عند التغيير أو التراجع)</label>
+      <label class="field-label">${esc(label)} (تُضغط تلقائياً إلى WebP وتُحذف فورياً عند التغيير أو التراجع)</label>
       <div class="uploader-box" id="mediaUploaderBox">
         <div class="uploader-preview-row">
           <img
@@ -413,15 +470,17 @@ function renderImageUploaderField({ label = "الصورة", mediaId = "", fallba
           <div style="display:flex;flex-direction:column;gap:8px;flex:1;">
             <div class="uploader-controls">
               <label class="btn btn-sm btn-primary" style="cursor:pointer;">
-                <span>📤 اختيار صورة من جهازك</span>
+                <i data-lucide="upload"></i>
+                <span>اختيار صورة من جهازك</span>
                 <input type="file" id="uploaderFileInput" accept="image/*" class="hidden" />
               </label>
               <button type="button" class="btn btn-sm btn-danger-soft ${hasImg ? "" : "hidden"}" id="uploaderRemoveBtn">
-                🗑 حذف الصورة فوراً
+                <i data-lucide="trash-2"></i>
+                <span>إزالة الصورة</span>
               </button>
             </div>
             <span class="field-hint" id="uploaderStatusHint">
-              ${mediaId ? "صورة مرفوعة ومضغوطة في قاعدة البيانات ✓" : "يمكنك رفع صورة من جهازك أو لصق رابط صورة مباشر بالأسفل."}
+              ${mediaId ? "صورة مضغوطة ومخزّنة في قاعدة البيانات" : "ارفع صورة من جهازك أو الصق رابط صورة مباشر بالأسفل."}
             </span>
           </div>
         </div>
@@ -459,7 +518,6 @@ function bindImageUploader(originalMediaId = "") {
     if (!file) return;
     statusHint.textContent = "جاري ضغط الصورة إلى WebP ورفعها...";
     try {
-      // إذا كان هناك صورة مؤقتة مرفوعة سابقاً في هذه الجلسة، احذفها فوراً قبل رفع الجديدة
       if (session.currentMediaId && session.uploadedThisSession.has(session.currentMediaId)) {
         await deleteMediaFromFirestore(session.currentMediaId);
         session.uploadedThisSession.delete(session.currentMediaId);
@@ -471,33 +529,41 @@ function bindImageUploader(originalMediaId = "") {
       previewImg.removeAttribute("data-media-id");
       previewImg.classList.remove("hidden");
       removeBtn.classList.remove("hidden");
-      statusHint.textContent = `تم الضغط والرفع بنجاح (${res.kb} كيلوبايت — ${res.width}×${res.height}) ✓`;
+      statusHint.textContent = `تم الضغط والرفع بنجاح (${res.kb} KB — ${res.width}×${res.height})`;
       showToast(`تم ضغط الصورة إلى ${res.kb} KB`, "success");
     } catch (err) {
       console.error(err);
-      statusHint.textContent = "فشل ضغط أو رفع الصورة، جرب صورة أخرى.";
+      statusHint.textContent = "تعذر ضغط أو رفع الصورة، جرب ملفاً آخر.";
       showToast("تعذر رفع الصورة", "error");
     }
     fileInput.value = "";
   });
 
-  removeBtn?.addEventListener("click", async () => {
-    // إذا كانت الصورة مرفوعة في هذه الجلسة، احذفها فوراً من Firestore
-    if (session.currentMediaId && session.uploadedThisSession.has(session.currentMediaId)) {
-      await deleteMediaFromFirestore(session.currentMediaId);
-      session.uploadedThisSession.delete(session.currentMediaId);
-      showToast("تم حذف الصورة من قاعدة البيانات فوراً", "success");
-    }
-    session.currentMediaId = "";
-    urlInput.value = "";
-    previewImg.src = "";
-    previewImg.classList.add("hidden");
-    removeBtn.classList.add("hidden");
-    statusHint.textContent = "تمت إزالة الصورة (سيتم حذف النسخة القديمة نهائياً عند الحفظ).";
+  removeBtn?.addEventListener("click", () => {
+    openConfirm({
+      title: "تأكيد إزالة الصورة",
+      message: "هل تريد إزالة هذه الصورة؟ سيتم حذف النسخ المؤقتة من قاعدة البيانات فوراً.",
+      proceedLabel: "نعم، أزل الصورة",
+      icon: "trash-2",
+      tone: "danger",
+      onConfirm: async () => {
+        if (session.currentMediaId && session.uploadedThisSession.has(session.currentMediaId)) {
+          await deleteMediaFromFirestore(session.currentMediaId);
+          session.uploadedThisSession.delete(session.currentMediaId);
+        }
+        session.currentMediaId = "";
+        urlInput.value = "";
+        previewImg.src = "";
+        previewImg.classList.add("hidden");
+        removeBtn.classList.add("hidden");
+        statusHint.textContent = "تمت إزالة الصورة (ستُحذف النسخة القديمة نهائياً عند حفظ العنصر).";
+        showToast("تمت إزالة الصورة", "success");
+      }
+    });
   });
 
   urlInput?.addEventListener("input", () => {
-    const u = urlInput.value.trim();
+    const u = safeUrl(urlInput.value);
     if (u && !session.currentMediaId) {
       previewImg.src = u;
       previewImg.classList.remove("hidden");
@@ -511,25 +577,38 @@ async function finalizeMediaOnSave() {
   if (!s) return { mediaId: "", fallbackUrl: "" };
   s.saved = true;
 
-  // حذف أي صورة مؤقتة لم تعد هي المختارة
   for (const tempId of s.uploadedThisSession) {
     if (tempId !== s.currentMediaId) {
       await deleteMediaFromFirestore(tempId);
     }
   }
-  // إذا استبدل المشرف الصورة الأصلية المحفوظة أو حذفها، نظّف الأصلية من القاعدة فوراً
   if (s.originalMediaId && s.originalMediaId !== s.currentMediaId) {
     await deleteMediaFromFirestore(s.originalMediaId);
   }
 
-  const fallbackUrl = document.getElementById("uploaderUrlInput")?.value.trim() || "";
+  const fallbackUrl = safeUrl(document.getElementById("uploaderUrlInput")?.value || "");
   return { mediaId: s.currentMediaId, fallbackUrl };
+}
+
+function requestCloseEditor() {
+  const s = state.editorSession;
+  if (s && !s.saved && s.uploadedThisSession.size > 0) {
+    openConfirm({
+      title: "تأكيد الإغلاق والتراجع",
+      message: "لقد رفعت صورة جديدة لم تُحفظ بعد؛ عند التراجع سيتم حذفها تلقائياً من قاعدة البيانات فوراً.",
+      proceedLabel: "تراجع وحذف المؤقتة",
+      icon: "shield-alert",
+      tone: "warning",
+      onConfirm: () => closeEditorModal(true)
+    });
+  } else {
+    closeEditorModal(true);
+  }
 }
 
 async function closeEditorModal(discardUnsaved = true) {
   const s = state.editorSession;
   if (discardUnsaved && s && !s.saved && s.uploadedThisSession.size > 0) {
-    // تراجع المستخدم عن الحفظ: حذف فوري لكل صورة رُفعت في هذه الجلسة حتى لا تبقى عبئاً في القاعدة
     for (const tempId of s.uploadedThisSession) {
       await deleteMediaFromFirestore(tempId);
     }
@@ -544,6 +623,7 @@ function openEditorModal(title, html, onInit) {
   editorTitle.textContent = title;
   editorBody.innerHTML = html;
   editorBackdrop.classList.remove("hidden");
+  renderLucideIcons();
   if (typeof onInit === "function") onInit();
 }
 
@@ -622,13 +702,14 @@ function updatePendingBadges() {
   pendingSupportAlertBtn.classList.toggle("hidden", pendingCount === 0);
 }
 
-// ---------- 10. التحقق من صلاحية الدخول (المالك + المشرفون المضافون) ----------
+// ---------- 10. التحقق من صلاحية الدخول ----------
 async function verifyAndLoadAdmin(user) {
   if (!user) {
     authGate.classList.remove("hidden");
     adminShell.classList.add("hidden");
     authSwitchAccountBtn.classList.add("hidden");
-    authStatusMsg.textContent = "سجّل الدخول بحساب Google المعتمد للتحكم الكامل بجميع أقسام المنصة.";
+    authStatusMsg.textContent = "سجّل الدخول بحساب Google المعتمد للتحكم الكامل بجميع أقسام المنصة والكتب والمشاريع.";
+    renderLucideIcons();
     return;
   }
 
@@ -636,7 +717,6 @@ async function verifyAndLoadAdmin(user) {
   const isOwner = email === OWNER_EMAIL;
 
   try {
-    // محاولة قراءة مستند المشرفين (قواعد الأمان ترفضها تلقائياً لغير المخولين)
     await getDoc(doc(db, "settings", "admins"));
     state.user = user;
     state.isOwner = isOwner;
@@ -646,7 +726,7 @@ async function verifyAndLoadAdmin(user) {
     adminRoleBadge.textContent = isOwner ? "المالك الدائم" : "مشرف معتمد";
     adminAvatar.innerHTML = user.photoURL
       ? `<img src="${esc(user.photoURL)}" alt="avatar" />`
-      : esc((user.displayName || "ر").slice(0, 1));
+      : `<i data-lucide="user"></i>`;
 
     authGate.classList.add("hidden");
     adminShell.classList.remove("hidden");
@@ -658,12 +738,13 @@ async function verifyAndLoadAdmin(user) {
     console.warn("Unauthorized admin attempt:", err);
     authGate.classList.remove("hidden");
     adminShell.classList.add("hidden");
-    authStatusMsg.textContent = `الحساب (${user.email}) غير مصرح له بدخول لوحة التحكم. استخدم حساب المالك أو أضف هذا البريد من قائمة المشرفين أولاً.`;
+    authStatusMsg.textContent = `الحساب (${user.email}) غير مصرح له بدخول لوحة التحكم. استخدم حساب المالك أو أضف هذا البريد في قائمة المشرفين أولاً.`;
     authSwitchAccountBtn.classList.remove("hidden");
+    renderLucideIcons();
   }
 }
 
-// ---------- 11. الشاشة الرئيسية النظيفة (الكشف التدريجي: 5 بوابات فقط) ----------
+// ---------- 11. التنقل والشاشة الرئيسية النظيفة (الكشف التدريجي) ----------
 function openModule(mod, subTab = "") {
   state.activeModule = mod;
   const defaultTabs = {
@@ -687,6 +768,7 @@ function renderAdminView() {
     case "system":  renderSystemModule(); break;
     default:        renderHubView(); break;
   }
+  renderLucideIcons();
   bindHorizontalTabs(adminRoot);
   hydrateMedia(adminRoot);
 }
@@ -697,25 +779,28 @@ function renderHubView() {
     <section class="glass-panel">
       <div class="module-head" style="margin-bottom:16px;">
         <div>
-          <h1 style="margin:0;font-size:1.3rem;">مركز القيادة — الكشف التدريجي</h1>
-          <p class="item-sub" style="margin:3px 0 0;">اختر البوابة التي تريد إدارتها؛ كل بوابة تفتح أدواتها الفرعية بداخلها بنظافة وترتيب.</p>
+          <h1 style="margin:0;font-size:1.26rem;">مركز القيادة — الكشف التدريجي</h1>
+          <p class="item-sub" style="margin:3px 0 0;">اختر البوابة التي تريد إدارتها؛ كل بوابة تجمع أدواتها المترابطة بنظام وترتيب.</p>
         </div>
-        <button type="button" class="btn btn-sm" id="refreshAllAdminBtn">🔄 تحديث البيانات</button>
+        <button type="button" class="btn btn-sm" id="refreshAllAdminBtn">
+          <i data-lucide="refresh-cw"></i>
+          <span>تحديث البيانات</span>
+        </button>
       </div>
 
       <div class="hub-grid">
         <button type="button" class="hub-card" data-open-mod="store">
           <div class="hub-card-top">
-            <div class="hub-icon">📚</div>
+            <div class="hub-icon"><i data-lucide="book-open"></i></div>
             <span class="badge badge-accent">${state.books.length} كتاب</span>
           </div>
           <h2>المتجر والجهات الخارجية</h2>
-          <p>إضافة الكتب، التسعير والعروض، روابط Lemon Squeezy، وإدارة الجهات والمؤلفين الضيوف.</p>
+          <p>إدارة الكتب، التسعير والعروض، روابط Lemon Squeezy، والجهات والمؤلفين الضيوف.</p>
         </button>
 
         <button type="button" class="hub-card" data-open-mod="work">
           <div class="hub-card-top">
-            <div class="hub-icon">💻</div>
+            <div class="hub-icon"><i data-lucide="layout-grid"></i></div>
             <span class="badge badge-accent">${state.projects.length} عمل</span>
           </div>
           <h2>المواقع والأعمال والكتابة</h2>
@@ -724,31 +809,31 @@ function renderHubView() {
 
         <button type="button" class="hub-card" data-open-mod="content">
           <div class="hub-card-top">
-            <div class="hub-icon">📰</div>
+            <div class="hub-icon"><i data-lucide="file-text"></i></div>
             <span class="badge badge-accent">${state.posts.length} منشور</span>
           </div>
           <h2>المنشورات والشركاء والإعلانات</h2>
-          <p>المقالات، تضمين فيسبوك ويوتيوب، شركاء النجاح (مثل صفقات كتابية)، والإعلانات الداخلية.</p>
+          <p>المقالات، تضمين فيسبوك ويوتيوب، شركاء النجاح، والتنويهات والإعلانات الداخلية.</p>
         </button>
 
         <button type="button" class="hub-card" data-open-mod="support">
           <div class="hub-card-top">
-            <div class="hub-icon">♥</div>
+            <div class="hub-icon"><i data-lucide="heart"></i></div>
             <span class="badge ${pendingCount > 0 ? "badge-warning" : "badge-success"}">
               ${pendingCount > 0 ? `${pendingCount} بانتظار المراجعة` : `${state.wall.length} معتمدة`}
             </span>
           </div>
           <h2>صفحة الدعم وجدار الداعمين</h2>
-          <p>رابط الدعم المفتوح من Lemon Squeezy، مراجعة رسائل الداعمين واعتمادها للنشر.</p>
+          <p>رابط الدعم المفتوح من Lemon Squeezy، ومراجعة رسائل الداعمين واعتمادها.</p>
         </button>
 
         <button type="button" class="hub-card" data-open-mod="system">
           <div class="hub-card-top">
-            <div class="hub-icon">⚙️</div>
+            <div class="hub-icon"><i data-lucide="settings"></i></div>
             <span class="badge">${state.adminEmails.length + 1} مشرف</span>
           </div>
-          <h2>الإعدادات والنظام والنسخ</h2>
-          <p>النصوص، إظهار/إخفاء الأقسام، قنوات التواصل، إدارة المشرفين، والتصدير/الاستيراد الاحتياطي.</p>
+          <h2>الإعدادات والفهرسة والنسخ</h2>
+          <p>النصوص، الأقسام، التواصل، المشرفون، النسخ الاحتياطي، ومولّد خريطة الموقع SEO.</p>
         </button>
       </div>
     </section>
@@ -757,17 +842,20 @@ function renderHubView() {
   document.getElementById("refreshAllAdminBtn")?.addEventListener("click", async () => {
     await fetchAdminData();
     renderAdminView();
-    showToast("تم تحديث جميع البيانات", "success");
+    showToast("تم تحديث جميع البيانات بنجاح", "success");
   });
 }
 
-function renderModuleShell(title, tabs, innerHtml) {
+function renderModuleShell(title, iconName, tabs, innerHtml) {
   return `
     <section class="glass-panel">
       <div class="module-head" style="margin-bottom:16px;">
         <div class="module-title-wrap">
-          <button type="button" class="btn btn-sm" data-open-mod="hub">→ الرئيسية</button>
-          <h1>${esc(title)}</h1>
+          <button type="button" class="btn btn-sm" data-open-mod="hub">
+            <i data-lucide="arrow-right"></i>
+            <span>الرئيسية</span>
+          </button>
+          <h1><i data-lucide="${esc(iconName)}"></i> ${esc(title)}</h1>
         </div>
         ${renderHorizontalTabs(tabs, state.activeSubTab)}
       </div>
@@ -790,7 +878,10 @@ function renderStoreModule() {
     body = `
       <div class="list-toolbar">
         <span class="item-sub">تحكم بسعر كل كتاب، رابط Lemon Squeezy، أو رابط التحميل المجاني المباشر.</span>
-        <button type="button" class="btn btn-primary btn-sm" id="addBookBtn">+ إضافة كتاب جديد</button>
+        <button type="button" class="btn btn-primary btn-sm" id="addBookBtn">
+          <i data-lucide="plus"></i>
+          <span>إضافة كتاب جديد</span>
+        </button>
       </div>
       <div class="list-stack">
         ${state.books.length > 0 ? state.books.map((b) => {
@@ -798,34 +889,40 @@ function renderStoreModule() {
           return `
             <div class="item-row">
               <div class="item-main">
-                ${thumbTag(b.coverMediaId, b.coverUrl, b.title)}
+                ${thumbTag(b.coverMediaId, b.coverUrl, b.title, true)}
                 <div class="item-meta">
                   <strong>${esc(b.title)}</strong>
                   <div class="item-sub">
                     ${Number(b.price || 0) <= 0 ? "مجاني" : `$${Number(b.price).toFixed(2)}`}
                     ${ent ? ` • جهة: ${esc(ent.name)}` : " • إصدار راوي الشمال"}
-                    ${b.checkoutUrl ? " • مرتبط ببوابة دفع ✓" : ""}
+                    ${b.checkoutUrl ? " • مرتبط ببوابة الدفع" : ""}
                   </div>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <span class="badge ${b.visible === false ? "badge-danger" : "badge-success"}">${b.visible === false ? "مخفي" : "ظاهر"}</span>
+                    <span class="badge ${b.visible === false ? "badge-danger" : "badge-success"}">
+                      <i data-lucide="${b.visible === false ? "eye-off" : "eye"}"></i>
+                      ${b.visible === false ? "مخفي" : "ظاهر"}
+                    </span>
                     ${b.promoLabel ? `<span class="badge badge-warning">${esc(b.promoLabel)}</span>` : ""}
                   </div>
                 </div>
               </div>
               <div class="item-actions">
-                <button type="button" class="btn btn-sm" data-edit-book="${esc(b.id)}">تعديل</button>
-                <button type="button" class="btn btn-sm btn-danger-soft" data-del-book="${esc(b.id)}">حذف</button>
+                <button type="button" class="btn btn-sm" data-edit-book="${esc(b.id)}"><i data-lucide="pencil"></i><span>تعديل</span></button>
+                <button type="button" class="btn btn-sm btn-danger-soft" data-del-book="${esc(b.id)}"><i data-lucide="trash-2"></i><span>حذف</span></button>
               </div>
             </div>
           `;
-        }).join("") : `<div class="empty-state">لا توجد كتب مضافة بعد. اضغط على "+ إضافة كتاب جديد".</div>`}
+        }).join("") : `<div class="empty-state">لا توجد كتب مضافة بعد. اضغط على "إضافة كتاب جديد".</div>`}
       </div>
     `;
   } else {
     body = `
       <div class="list-toolbar">
         <span class="item-sub">أضف دور النشر أو المؤلفين الضيوف لربط إصداراتهم بصفحة وشارة مستقلة.</span>
-        <button type="button" class="btn btn-primary btn-sm" id="addEntityBtn">+ إضافة جهة خارجية</button>
+        <button type="button" class="btn btn-primary btn-sm" id="addEntityBtn">
+          <i data-lucide="plus"></i>
+          <span>إضافة جهة خارجية</span>
+        </button>
       </div>
       <div class="list-stack">
         ${state.entities.length > 0 ? state.entities.map((e) => `
@@ -838,8 +935,8 @@ function renderStoreModule() {
               </div>
             </div>
             <div class="item-actions">
-              <button type="button" class="btn btn-sm" data-edit-entity="${esc(e.id)}">تعديل</button>
-              <button type="button" class="btn btn-sm btn-danger-soft" data-del-entity="${esc(e.id)}">حذف</button>
+              <button type="button" class="btn btn-sm" data-edit-entity="${esc(e.id)}"><i data-lucide="pencil"></i><span>تعديل</span></button>
+              <button type="button" class="btn btn-sm btn-danger-soft" data-del-entity="${esc(e.id)}"><i data-lucide="trash-2"></i><span>حذف</span></button>
             </div>
           </div>
         `).join("") : `<div class="empty-state">لا توجد جهات خارجية مضافة حالياً.</div>`}
@@ -847,7 +944,7 @@ function renderStoreModule() {
     `;
   }
 
-  adminRoot.innerHTML = renderModuleShell("المتجر والجهات الخارجية", tabs, body);
+  adminRoot.innerHTML = renderModuleShell("المتجر والجهات الخارجية", "book-open", tabs, body);
 
   document.getElementById("addBookBtn")?.addEventListener("click", () => openBookEditor(null));
   document.getElementById("addEntityBtn")?.addEventListener("click", () => openEntityEditor(null));
@@ -863,13 +960,21 @@ function renderStoreModule() {
     btn.addEventListener("click", () => {
       const b = state.books.find((x) => x.id === btn.getAttribute("data-del-book"));
       if (!b) return;
-      openConfirm("حذف الكتاب", `هل تريد حذف "${b.title}" وصورة غلافه نهائياً؟`, async () => {
-        await deleteDoc(doc(db, "books", b.id));
-        await deleteDoc(doc(db, "book_files", b.id)).catch(() => {});
-        await deleteMediaFromFirestore(b.coverMediaId);
-        await fetchAdminData();
-        renderAdminView();
-        showToast("تم حذف الكتاب وصورته بنجاح", "success");
+      openConfirm({
+        title: "تأكيد حذف الكتاب",
+        message: "سيتم حذف هذا الكتاب نهائياً مع صورة غلافه ورابط ملفه من قاعدة البيانات.",
+        detail: b.title,
+        proceedLabel: "نعم، احذف نهائياً",
+        icon: "trash-2",
+        tone: "danger",
+        onConfirm: async () => {
+          await deleteDoc(doc(db, "books", b.id));
+          await deleteDoc(doc(db, "book_files", b.id)).catch(() => {});
+          await deleteMediaFromFirestore(b.coverMediaId);
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم حذف الكتاب وصورته بنجاح", "success");
+        }
       });
     });
   });
@@ -885,12 +990,20 @@ function renderStoreModule() {
     btn.addEventListener("click", () => {
       const e = state.entities.find((x) => x.id === btn.getAttribute("data-del-entity"));
       if (!e) return;
-      openConfirm("حذف الجهة الخارجية", `سيتم حذف "${e.name}" وشعارها من قاعدة البيانات.`, async () => {
-        await deleteDoc(doc(db, "external_entities", e.id));
-        await deleteMediaFromFirestore(e.logoMediaId);
-        await fetchAdminData();
-        renderAdminView();
-        showToast("تم حذف الجهة بنجاح", "success");
+      openConfirm({
+        title: "تأكيد حذف الجهة الخارجية",
+        message: "سيتم حذف الجهة وشعارها من قاعدة البيانات نهائياً.",
+        detail: e.name,
+        proceedLabel: "نعم، احذف الجهة",
+        icon: "trash-2",
+        tone: "danger",
+        onConfirm: async () => {
+          await deleteDoc(doc(db, "external_entities", e.id));
+          await deleteMediaFromFirestore(e.logoMediaId);
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم حذف الجهة بنجاح", "success");
+        }
       });
     });
   });
@@ -901,7 +1014,7 @@ function openBookEditor(book) {
   const driveUrl = isEdit ? (state.bookFiles[book.id]?.driveUrl || "") : "";
   const html = `
     <form id="bookForm" class="form-grid">
-      ${renderImageUploaderField({ label: "غلاف الكتاب", mediaId: book?.coverMediaId || "", fallbackUrl: book?.coverUrl || "" })}
+      ${renderImageUploaderField({ label: "غلاف الكتاب (يُعرض كاملاً بدون قص)", mediaId: book?.coverMediaId || "", fallbackUrl: book?.coverUrl || "" })}
 
       <div class="field-group full">
         <label class="field-label">عنوان الكتاب *</label>
@@ -969,11 +1082,11 @@ function openBookEditor(book) {
 
       <div class="field-group full">
         <label class="field-label">تلميح كود الخصم للزوار (اختياري)</label>
-        <input type="text" name="couponHint" class="glass-input" value="${esc(book?.couponHint || "")}" placeholder="مثال: استخدم الكود RAWI20 داخل نافذة الدفع لخصم 20%" />
+        <input type="text" name="couponHint" class="glass-input" value="${esc(book?.couponHint || "")}" placeholder="مثال: استخدم الكود RAWI20 داخل نافذة الدفع" />
       </div>
 
       <div class="field-group full">
-        <label class="field-label">الوصف التفصيلي للكتاب</label>
+        <label class="field-label">الوصف التفصيلي للكتاب (أي رابط تضعه هنا سيتحول تلقائياً لرابط قابل للنقر)</label>
         <textarea name="description" class="glass-textarea" rows="5" placeholder="اكتب النبذة الكاملة للكتاب...">${esc(book?.description || "")}</textarea>
       </div>
 
@@ -985,7 +1098,7 @@ function openBookEditor(book) {
       </div>
 
       <div class="modal-actions full">
-        <button type="submit" class="btn btn-primary">💾 حفظ الكتاب</button>
+        <button type="submit" class="btn btn-primary"><i data-lucide="save"></i><span>حفظ الكتاب</span></button>
         <button type="button" class="btn" id="cancelEditorBtn">إلغاء</button>
       </div>
     </form>
@@ -993,51 +1106,61 @@ function openBookEditor(book) {
 
   openEditorModal(isEdit ? `تعديل: ${book.title}` : "إضافة كتاب جديد", html, () => {
     bindImageUploader(book?.coverMediaId || "");
-    document.getElementById("cancelEditorBtn")?.addEventListener("click", () => closeEditorModal(true));
-    document.getElementById("bookForm").addEventListener("submit", async (e) => {
+    document.getElementById("cancelEditorBtn")?.addEventListener("click", requestCloseEditor);
+    document.getElementById("bookForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const { mediaId, fallbackUrl } = await finalizeMediaOnSave();
-      const payload = {
-        title: fd.get("title").trim(),
-        subtitle: fd.get("subtitle").trim(),
-        description: fd.get("description").trim(),
-        category: fd.get("category").trim(),
-        pages: fd.get("pages").trim(),
-        language: fd.get("language").trim(),
-        publishDate: fd.get("publishDate").trim(),
-        price: Math.max(0, Number(fd.get("price") || 0)),
-        oldPrice: fd.get("oldPrice") ? Number(fd.get("oldPrice")) : null,
-        promoLabel: fd.get("promoLabel").trim(),
-        couponHint: fd.get("couponHint").trim(),
-        checkoutUrl: fd.get("checkoutUrl").trim(),
-        externalEntityId: fd.get("externalEntityId") || "",
-        visible: fd.get("visible") === "on",
-        coverMediaId: mediaId,
-        coverUrl: fallbackUrl,
-        updatedAt: serverTimestamp()
-      };
+      const bookTitle = fd.get("title").trim();
+      openConfirm({
+        title: isEdit ? "تأكيد تحديث بيانات الكتاب" : "تأكيد إضافة الكتاب الجديد",
+        message: "هل أنت متأكد من اعتماد وحفظ بيانات هذا الكتاب في المتجر؟",
+        detail: bookTitle,
+        proceedLabel: "نعم، احفظ الكتاب",
+        icon: "save",
+        onConfirm: async () => {
+          const { mediaId, fallbackUrl } = await finalizeMediaOnSave();
+          const payload = {
+            title: bookTitle,
+            subtitle: fd.get("subtitle").trim(),
+            description: fd.get("description").trim(),
+            category: fd.get("category").trim(),
+            pages: fd.get("pages").trim(),
+            language: fd.get("language").trim(),
+            publishDate: fd.get("publishDate").trim(),
+            price: Math.max(0, Number(fd.get("price") || 0)),
+            oldPrice: fd.get("oldPrice") ? Number(fd.get("oldPrice")) : null,
+            promoLabel: fd.get("promoLabel").trim(),
+            couponHint: fd.get("couponHint").trim(),
+            checkoutUrl: safeUrl(fd.get("checkoutUrl")),
+            externalEntityId: fd.get("externalEntityId") || "",
+            visible: fd.get("visible") === "on",
+            coverMediaId: mediaId,
+            coverUrl: fallbackUrl,
+            updatedAt: serverTimestamp()
+          };
 
-      let bookId = book?.id;
-      if (isEdit) {
-        await updateDoc(doc(db, "books", bookId), payload);
-      } else {
-        payload.createdAt = serverTimestamp();
-        const ref = await addDoc(collection(db, "books"), payload);
-        bookId = ref.id;
-      }
+          let bookId = book?.id;
+          if (isEdit) {
+            await updateDoc(doc(db, "books", bookId), payload);
+          } else {
+            payload.createdAt = serverTimestamp();
+            const ref = await addDoc(collection(db, "books"), payload);
+            bookId = ref.id;
+          }
 
-      const dUrl = fd.get("driveUrl").trim();
-      if (dUrl) {
-        await setDoc(doc(db, "book_files", bookId), { driveUrl: dUrl, updatedAt: serverTimestamp() });
-      } else if (isEdit && state.bookFiles[bookId]) {
-        await deleteDoc(doc(db, "book_files", bookId)).catch(() => {});
-      }
+          const dUrl = safeUrl(fd.get("driveUrl"));
+          if (dUrl) {
+            await setDoc(doc(db, "book_files", bookId), { driveUrl: dUrl, updatedAt: serverTimestamp() });
+          } else if (isEdit && state.bookFiles[bookId]) {
+            await deleteDoc(doc(db, "book_files", bookId)).catch(() => {});
+          }
 
-      await closeEditorModal(false);
-      await fetchAdminData();
-      renderAdminView();
-      showToast("تم حفظ بيانات الكتاب بنجاح ✓", "success");
+          await closeEditorModal(false);
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم حفظ بيانات الكتاب بنجاح", "success");
+        }
+      });
     });
   });
 }
@@ -1070,7 +1193,7 @@ function openEntityEditor(entity) {
         </label>
       </div>
       <div class="modal-actions full">
-        <button type="submit" class="btn btn-primary">💾 حفظ الجهة</button>
+        <button type="submit" class="btn btn-primary"><i data-lucide="save"></i><span>حفظ الجهة</span></button>
         <button type="button" class="btn" id="cancelEditorBtn">إلغاء</button>
       </div>
     </form>
@@ -1078,27 +1201,37 @@ function openEntityEditor(entity) {
 
   openEditorModal(isEdit ? `تعديل: ${entity.name}` : "إضافة جهة خارجية", html, () => {
     bindImageUploader(entity?.logoMediaId || "");
-    document.getElementById("cancelEditorBtn")?.addEventListener("click", () => closeEditorModal(true));
-    document.getElementById("entityForm").addEventListener("submit", async (e) => {
+    document.getElementById("cancelEditorBtn")?.addEventListener("click", requestCloseEditor);
+    document.getElementById("entityForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const { mediaId, fallbackUrl } = await finalizeMediaOnSave();
-      const payload = {
-        name: fd.get("name").trim(),
-        type: fd.get("type").trim(),
-        url: fd.get("url").trim(),
-        bio: fd.get("bio").trim(),
-        visible: fd.get("visible") === "on",
-        logoMediaId: mediaId,
-        logoUrl: fallbackUrl,
-        updatedAt: serverTimestamp()
-      };
-      if (isEdit) await updateDoc(doc(db, "external_entities", entity.id), payload);
-      else await addDoc(collection(db, "external_entities"), { ...payload, createdAt: serverTimestamp() });
-      await closeEditorModal(false);
-      await fetchAdminData();
-      renderAdminView();
-      showToast("تم حفظ الجهة بنجاح ✓", "success");
+      const name = fd.get("name").trim();
+      openConfirm({
+        title: isEdit ? "تأكيد تحديث الجهة" : "تأكيد إضافة الجهة الخارجية",
+        message: "هل تريد حفظ بيانات هذه الجهة في المنصة؟",
+        detail: name,
+        proceedLabel: "نعم، احفظ",
+        icon: "save",
+        onConfirm: async () => {
+          const { mediaId, fallbackUrl } = await finalizeMediaOnSave();
+          const payload = {
+            name,
+            type: fd.get("type").trim(),
+            url: safeUrl(fd.get("url")),
+            bio: fd.get("bio").trim(),
+            visible: fd.get("visible") === "on",
+            logoMediaId: mediaId,
+            logoUrl: fallbackUrl,
+            updatedAt: serverTimestamp()
+          };
+          if (isEdit) await updateDoc(doc(db, "external_entities", entity.id), payload);
+          else await addDoc(collection(db, "external_entities"), { ...payload, createdAt: serverTimestamp() });
+          await closeEditorModal(false);
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم حفظ الجهة بنجاح", "success");
+        }
+      });
     });
   });
 }
@@ -1118,7 +1251,10 @@ function renderWorkModule() {
     body = `
       <div class="list-toolbar">
         <span class="item-sub">صنّف أعمالك بدقة: تحت إدارتي، بإشرافي/مشتركة، أو أعمال برمجية لعملاء.</span>
-        <button type="button" class="btn btn-primary btn-sm" id="addProjectBtn">+ إضافة عمل / موقع</button>
+        <button type="button" class="btn btn-primary btn-sm" id="addProjectBtn">
+          <i data-lucide="plus"></i>
+          <span>إضافة عمل / موقع</span>
+        </button>
       </div>
       <div class="list-stack">
         ${state.projects.length > 0 ? state.projects.map((p) => `
@@ -1132,8 +1268,8 @@ function renderWorkModule() {
               </div>
             </div>
             <div class="item-actions">
-              <button type="button" class="btn btn-sm" data-edit-proj="${esc(p.id)}">تعديل</button>
-              <button type="button" class="btn btn-sm btn-danger-soft" data-del-proj="${esc(p.id)}">حذف</button>
+              <button type="button" class="btn btn-sm" data-edit-proj="${esc(p.id)}"><i data-lucide="pencil"></i><span>تعديل</span></button>
+              <button type="button" class="btn btn-sm btn-danger-soft" data-del-proj="${esc(p.id)}"><i data-lucide="trash-2"></i><span>حذف</span></button>
             </div>
           </div>
         `).join("") : `<div class="empty-state">لم تضف أي مواقع أو أعمال بعد.</div>`}
@@ -1143,7 +1279,10 @@ function renderWorkModule() {
     body = `
       <div class="list-toolbar">
         <span class="item-sub">اعرض أفكار المشاريع القادمة مع هدفها المالي ورابط الرعاية الخاص بها.</span>
-        <button type="button" class="btn btn-primary btn-sm" id="addCrowdfundBtn">+ إضافة مشروع يحتاج رعاية</button>
+        <button type="button" class="btn btn-primary btn-sm" id="addCrowdfundBtn">
+          <i data-lucide="plus"></i>
+          <span>إضافة مشروع يحتاج رعاية</span>
+        </button>
       </div>
       <div class="list-stack">
         ${state.crowdfunds.length > 0 ? state.crowdfunds.map((c) => `
@@ -1157,8 +1296,8 @@ function renderWorkModule() {
               </div>
             </div>
             <div class="item-actions">
-              <button type="button" class="btn btn-sm" data-edit-crowd="${esc(c.id)}">تعديل</button>
-              <button type="button" class="btn btn-sm btn-danger-soft" data-del-crowd="${esc(c.id)}">حذف</button>
+              <button type="button" class="btn btn-sm" data-edit-crowd="${esc(c.id)}"><i data-lucide="pencil"></i><span>تعديل</span></button>
+              <button type="button" class="btn btn-sm btn-danger-soft" data-del-crowd="${esc(c.id)}"><i data-lucide="trash-2"></i><span>حذف</span></button>
             </div>
           </div>
         `).join("") : `<div class="empty-state">لا توجد مشاريع مطروحة للرعاية حالياً.</div>`}
@@ -1168,7 +1307,10 @@ function renderWorkModule() {
     body = `
       <div class="list-toolbar">
         <span class="item-sub">أظهر للزوار نسبة التقدم الحية في رواياتك أو مشاريعك القادمة.</span>
-        <button type="button" class="btn btn-primary btn-sm" id="addWritingBtn">+ إضافة مؤشر تقدم</button>
+        <button type="button" class="btn btn-primary btn-sm" id="addWritingBtn">
+          <i data-lucide="plus"></i>
+          <span>إضافة مؤشر تقدم</span>
+        </button>
       </div>
       <div class="list-stack">
         ${state.settings.writingProgress.length > 0 ? state.settings.writingProgress.map((w, idx) => `
@@ -1180,8 +1322,8 @@ function renderWorkModule() {
               </div>
             </div>
             <div class="item-actions">
-              <button type="button" class="btn btn-sm" data-edit-writing="${idx}">تعديل</button>
-              <button type="button" class="btn btn-sm btn-danger-soft" data-del-writing="${idx}">حذف</button>
+              <button type="button" class="btn btn-sm" data-edit-writing="${idx}"><i data-lucide="pencil"></i><span>تعديل</span></button>
+              <button type="button" class="btn btn-sm btn-danger-soft" data-del-writing="${idx}"><i data-lucide="trash-2"></i><span>حذف</span></button>
             </div>
           </div>
         `).join("") : `<div class="empty-state">لا توجد مؤشرات تقدم مضافة بعد.</div>`}
@@ -1189,7 +1331,7 @@ function renderWorkModule() {
     `;
   }
 
-  adminRoot.innerHTML = renderModuleShell("المواقع والأعمال والكتابة", tabs, body);
+  adminRoot.innerHTML = renderModuleShell("المواقع والأعمال والكتابة", "layout-grid", tabs, body);
 
   document.getElementById("addProjectBtn")?.addEventListener("click", () => openProjectEditor(null));
   document.getElementById("addCrowdfundBtn")?.addEventListener("click", () => openCrowdfundEditor(null));
@@ -1206,12 +1348,20 @@ function renderWorkModule() {
     btn.addEventListener("click", () => {
       const p = state.projects.find((x) => x.id === btn.getAttribute("data-del-proj"));
       if (!p) return;
-      openConfirm("حذف العمل", `هل تريد حذف "${p.title}" وصورته نهائياً؟`, async () => {
-        await deleteDoc(doc(db, "projects", p.id));
-        await deleteMediaFromFirestore(p.imageMediaId);
-        await fetchAdminData();
-        renderAdminView();
-        showToast("تم حذف العمل بنجاح", "success");
+      openConfirm({
+        title: "تأكيد حذف العمل",
+        message: "سيتم حذف هذا العمل وصورته نهائياً من قاعدة البيانات.",
+        detail: p.title,
+        proceedLabel: "نعم، احذف العمل",
+        icon: "trash-2",
+        tone: "danger",
+        onConfirm: async () => {
+          await deleteDoc(doc(db, "projects", p.id));
+          await deleteMediaFromFirestore(p.imageMediaId);
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم حذف العمل بنجاح", "success");
+        }
       });
     });
   });
@@ -1227,12 +1377,20 @@ function renderWorkModule() {
     btn.addEventListener("click", () => {
       const c = state.crowdfunds.find((x) => x.id === btn.getAttribute("data-del-crowd"));
       if (!c) return;
-      openConfirm("حذف مشروع الرعاية", `هل تريد حذف "${c.title}"؟`, async () => {
-        await deleteDoc(doc(db, "crowdfund_projects", c.id));
-        await deleteMediaFromFirestore(c.imageMediaId);
-        await fetchAdminData();
-        renderAdminView();
-        showToast("تم حذف المشروع بنجاح", "success");
+      openConfirm({
+        title: "تأكيد حذف مشروع الرعاية",
+        message: "هل تريد حذف هذا المشروع المقترح وصورته نهائياً؟",
+        detail: c.title,
+        proceedLabel: "نعم، احذف المشروع",
+        icon: "trash-2",
+        tone: "danger",
+        onConfirm: async () => {
+          await deleteDoc(doc(db, "crowdfund_projects", c.id));
+          await deleteMediaFromFirestore(c.imageMediaId);
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم حذف المشروع بنجاح", "success");
+        }
       });
     });
   });
@@ -1242,13 +1400,25 @@ function renderWorkModule() {
   });
 
   adminRoot.querySelectorAll("[data-del-writing]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
+    btn.addEventListener("click", () => {
       const idx = Number(btn.getAttribute("data-del-writing"));
-      const next = state.settings.writingProgress.filter((_, i) => i !== idx);
-      await setDoc(doc(db, "settings", "site"), { writingProgress: next }, { merge: true });
-      await fetchAdminData();
-      renderAdminView();
-      showToast("تم حذف المؤشر", "success");
+      const item = state.settings.writingProgress[idx];
+      if (!item) return;
+      openConfirm({
+        title: "تأكيد حذف مؤشر التقدم",
+        message: "هل تريد إزالة هذا المؤشر من الصفحة الرئيسية؟",
+        detail: item.title,
+        proceedLabel: "نعم، احذف",
+        icon: "trash-2",
+        tone: "danger",
+        onConfirm: async () => {
+          const next = state.settings.writingProgress.filter((_, i) => i !== idx);
+          await setDoc(doc(db, "settings", "site"), { writingProgress: next }, { merge: true });
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم حذف المؤشر بنجاح", "success");
+        }
+      });
     });
   });
 }
@@ -1301,7 +1471,7 @@ function openProjectEditor(proj) {
         </label>
       </div>
       <div class="modal-actions full">
-        <button type="submit" class="btn btn-primary">💾 حفظ العمل</button>
+        <button type="submit" class="btn btn-primary"><i data-lucide="save"></i><span>حفظ العمل</span></button>
         <button type="button" class="btn" id="cancelEditorBtn">إلغاء</button>
       </div>
     </form>
@@ -1309,31 +1479,41 @@ function openProjectEditor(proj) {
 
   openEditorModal(isEdit ? `تعديل: ${proj.title}` : "إضافة عمل أو موقع جديد", html, () => {
     bindImageUploader(proj?.imageMediaId || "");
-    document.getElementById("cancelEditorBtn")?.addEventListener("click", () => closeEditorModal(true));
-    document.getElementById("projForm").addEventListener("submit", async (e) => {
+    document.getElementById("cancelEditorBtn")?.addEventListener("click", requestCloseEditor);
+    document.getElementById("projForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const { mediaId, fallbackUrl } = await finalizeMediaOnSave();
-      const payload = {
-        title: fd.get("title").trim(),
-        category: fd.get("category"),
-        url: fd.get("url").trim(),
-        ctaText: fd.get("ctaText").trim() || "زيارة العمل",
-        order: Number(fd.get("order") || 10),
-        tags: fd.get("tags").trim(),
-        summary: fd.get("summary").trim(),
-        description: fd.get("description").trim(),
-        visible: fd.get("visible") === "on",
-        imageMediaId: mediaId,
-        imageUrl: fallbackUrl,
-        updatedAt: serverTimestamp()
-      };
-      if (isEdit) await updateDoc(doc(db, "projects", proj.id), payload);
-      else await addDoc(collection(db, "projects"), { ...payload, createdAt: serverTimestamp() });
-      await closeEditorModal(false);
-      await fetchAdminData();
-      renderAdminView();
-      showToast("تم حفظ العمل بنجاح ✓", "success");
+      const title = fd.get("title").trim();
+      openConfirm({
+        title: isEdit ? "تأكيد تحديث العمل" : "تأكيد إضافة العمل الجديد",
+        message: "هل تريد حفظ بيانات هذا العمل وعرضه في معرض الأعمال؟",
+        detail: title,
+        proceedLabel: "نعم، احفظ",
+        icon: "save",
+        onConfirm: async () => {
+          const { mediaId, fallbackUrl } = await finalizeMediaOnSave();
+          const payload = {
+            title,
+            category: fd.get("category"),
+            url: safeUrl(fd.get("url")),
+            ctaText: fd.get("ctaText").trim() || "زيارة العمل",
+            order: Number(fd.get("order") || 10),
+            tags: fd.get("tags").trim(),
+            summary: fd.get("summary").trim(),
+            description: fd.get("description").trim(),
+            visible: fd.get("visible") === "on",
+            imageMediaId: mediaId,
+            imageUrl: fallbackUrl,
+            updatedAt: serverTimestamp()
+          };
+          if (isEdit) await updateDoc(doc(db, "projects", proj.id), payload);
+          else await addDoc(collection(db, "projects"), { ...payload, createdAt: serverTimestamp() });
+          await closeEditorModal(false);
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم حفظ العمل بنجاح", "success");
+        }
+      });
     });
   });
 }
@@ -1378,7 +1558,7 @@ function openCrowdfundEditor(item) {
         </label>
       </div>
       <div class="modal-actions full">
-        <button type="submit" class="btn btn-primary">💾 حفظ المشروع</button>
+        <button type="submit" class="btn btn-primary"><i data-lucide="save"></i><span>حفظ المشروع</span></button>
         <button type="button" class="btn" id="cancelEditorBtn">إلغاء</button>
       </div>
     </form>
@@ -1386,30 +1566,40 @@ function openCrowdfundEditor(item) {
 
   openEditorModal(isEdit ? `تعديل: ${item.title}` : "إضافة مشروع يحتاج رعاية", html, () => {
     bindImageUploader(item?.imageMediaId || "");
-    document.getElementById("cancelEditorBtn")?.addEventListener("click", () => closeEditorModal(true));
-    document.getElementById("crowdForm").addEventListener("submit", async (e) => {
+    document.getElementById("cancelEditorBtn")?.addEventListener("click", requestCloseEditor);
+    document.getElementById("crowdForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const { mediaId, fallbackUrl } = await finalizeMediaOnSave();
-      const payload = {
-        title: fd.get("title").trim(),
-        goalAmount: Math.max(1, Number(fd.get("goalAmount") || 100)),
-        raisedAmount: Math.max(0, Number(fd.get("raisedAmount") || 0)),
-        supportersCount: Math.max(0, Number(fd.get("supportersCount") || 0)),
-        checkoutUrl: fd.get("checkoutUrl").trim(),
-        summary: fd.get("summary").trim(),
-        description: fd.get("description").trim(),
-        active: fd.get("active") === "on",
-        imageMediaId: mediaId,
-        imageUrl: fallbackUrl,
-        updatedAt: serverTimestamp()
-      };
-      if (isEdit) await updateDoc(doc(db, "crowdfund_projects", item.id), payload);
-      else await addDoc(collection(db, "crowdfund_projects"), { ...payload, createdAt: serverTimestamp() });
-      await closeEditorModal(false);
-      await fetchAdminData();
-      renderAdminView();
-      showToast("تم حفظ مشروع الرعاية ✓", "success");
+      const title = fd.get("title").trim();
+      openConfirm({
+        title: isEdit ? "تأكيد تحديث مشروع الرعاية" : "تأكيد إضافة مشروع الرعاية",
+        message: "هل تريد حفظ بيانات هذا المشروع في قسم المشاريع التي تحتاج رعاية؟",
+        detail: title,
+        proceedLabel: "نعم، احفظ",
+        icon: "save",
+        onConfirm: async () => {
+          const { mediaId, fallbackUrl } = await finalizeMediaOnSave();
+          const payload = {
+            title,
+            goalAmount: Math.max(1, Number(fd.get("goalAmount") || 100)),
+            raisedAmount: Math.max(0, Number(fd.get("raisedAmount") || 0)),
+            supportersCount: Math.max(0, Number(fd.get("supportersCount") || 0)),
+            checkoutUrl: safeUrl(fd.get("checkoutUrl")),
+            summary: fd.get("summary").trim(),
+            description: fd.get("description").trim(),
+            active: fd.get("active") === "on",
+            imageMediaId: mediaId,
+            imageUrl: fallbackUrl,
+            updatedAt: serverTimestamp()
+          };
+          if (isEdit) await updateDoc(doc(db, "crowdfund_projects", item.id), payload);
+          else await addDoc(collection(db, "crowdfund_projects"), { ...payload, createdAt: serverTimestamp() });
+          await closeEditorModal(false);
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم حفظ مشروع الرعاية بنجاح", "success");
+        }
+      });
     });
   });
 }
@@ -1431,15 +1621,15 @@ function openWritingEditor(index) {
         <input type="text" name="status" class="glass-input" value="${esc(existing?.status || "")}" placeholder="مثال: مرحلة المراجعة اللغوية" />
       </div>
       <div class="modal-actions full">
-        <button type="submit" class="btn btn-primary">💾 حفظ المؤشر</button>
+        <button type="submit" class="btn btn-primary"><i data-lucide="save"></i><span>حفظ المؤشر</span></button>
         <button type="button" class="btn" id="cancelEditorBtn">إلغاء</button>
       </div>
     </form>
   `;
 
   openEditorModal(existing ? "تعديل مؤشر التقدم" : "إضافة مؤشر تقدم جديد", html, () => {
-    document.getElementById("cancelEditorBtn")?.addEventListener("click", () => closeEditorModal(true));
-    document.getElementById("writingForm").addEventListener("submit", async (e) => {
+    document.getElementById("cancelEditorBtn")?.addEventListener("click", () => closeEditorModal(false));
+    document.getElementById("writingForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
       const item = {
@@ -1447,14 +1637,23 @@ function openWritingEditor(index) {
         percent: Math.min(100, Math.max(0, Number(fd.get("percent") || 0))),
         status: fd.get("status").trim()
       };
-      const arr = [...state.settings.writingProgress];
-      if (index >= 0) arr[index] = item;
-      else arr.push(item);
-      await setDoc(doc(db, "settings", "site"), { writingProgress: arr }, { merge: true });
-      await closeEditorModal(false);
-      await fetchAdminData();
-      renderAdminView();
-      showToast("تم تحديث مؤشر التقدم ✓", "success");
+      openConfirm({
+        title: "تأكيد حفظ مؤشر التقدم",
+        message: `سيظهر هذا المؤشر بنسبة إنجاز ${item.percent}% في الصفحة الرئيسية.`,
+        detail: item.title,
+        proceedLabel: "نعم، احفظ",
+        icon: "save",
+        onConfirm: async () => {
+          const arr = [...state.settings.writingProgress];
+          if (index >= 0) arr[index] = item;
+          else arr.push(item);
+          await setDoc(doc(db, "settings", "site"), { writingProgress: arr }, { merge: true });
+          await closeEditorModal(false);
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم تحديث مؤشر التقدم بنجاح", "success");
+        }
+      });
     });
   });
 }
@@ -1474,7 +1673,10 @@ function renderContentModule() {
     body = `
       <div class="list-toolbar">
         <span class="item-sub">انشر مقالاتك بصور مضغوطة، أو ضمّن منشورات فيسبوك وفيديوهات يوتيوب مع تحديد الملكية.</span>
-        <button type="button" class="btn btn-primary btn-sm" id="addPostBtn">+ منشور / تضمين جديد</button>
+        <button type="button" class="btn btn-primary btn-sm" id="addPostBtn">
+          <i data-lucide="plus"></i>
+          <span>منشور / تضمين جديد</span>
+        </button>
       </div>
       <div class="list-stack">
         ${state.posts.length > 0 ? state.posts.map((p) => `
@@ -1488,8 +1690,8 @@ function renderContentModule() {
               </div>
             </div>
             <div class="item-actions">
-              <button type="button" class="btn btn-sm" data-edit-post="${esc(p.id)}">تعديل</button>
-              <button type="button" class="btn btn-sm btn-danger-soft" data-del-post="${esc(p.id)}">حذف</button>
+              <button type="button" class="btn btn-sm" data-edit-post="${esc(p.id)}"><i data-lucide="pencil"></i><span>تعديل</span></button>
+              <button type="button" class="btn btn-sm btn-danger-soft" data-del-post="${esc(p.id)}"><i data-lucide="trash-2"></i><span>حذف</span></button>
             </div>
           </div>
         `).join("") : `<div class="empty-state">لا توجد منشورات بعد.</div>`}
@@ -1499,7 +1701,10 @@ function renderContentModule() {
     body = `
       <div class="list-toolbar">
         <span class="item-sub">أضف شركاء النجاح (مثل دار صفقات كتابية للنشر والتوزيع) مع شعارهم ورابطهم.</span>
-        <button type="button" class="btn btn-primary btn-sm" id="addPartnerBtn">+ إضافة شريك نجاح</button>
+        <button type="button" class="btn btn-primary btn-sm" id="addPartnerBtn">
+          <i data-lucide="plus"></i>
+          <span>إضافة شريك نجاح</span>
+        </button>
       </div>
       <div class="list-stack">
         ${state.partners.length > 0 ? state.partners.map((pt) => `
@@ -1512,8 +1717,8 @@ function renderContentModule() {
               </div>
             </div>
             <div class="item-actions">
-              <button type="button" class="btn btn-sm" data-edit-partner="${esc(pt.id)}">تعديل</button>
-              <button type="button" class="btn btn-sm btn-danger-soft" data-del-partner="${esc(pt.id)}">حذف</button>
+              <button type="button" class="btn btn-sm" data-edit-partner="${esc(pt.id)}"><i data-lucide="pencil"></i><span>تعديل</span></button>
+              <button type="button" class="btn btn-sm btn-danger-soft" data-del-partner="${esc(pt.id)}"><i data-lucide="trash-2"></i><span>حذف</span></button>
             </div>
           </div>
         `).join("") : `<div class="empty-state">لا يوجد شركاء نجاح مضافون بعد.</div>`}
@@ -1523,7 +1728,10 @@ function renderContentModule() {
     body = `
       <div class="list-toolbar">
         <span class="item-sub">أنشئ تنويهات أو إعلانات محلية لك أو لزملائك تظهر في أعلى الصفحة الرئيسية.</span>
-        <button type="button" class="btn btn-primary btn-sm" id="addAdBtn">+ إضافة إعلان / تنويه</button>
+        <button type="button" class="btn btn-primary btn-sm" id="addAdBtn">
+          <i data-lucide="plus"></i>
+          <span>إضافة إعلان / تنويه</span>
+        </button>
       </div>
       <div class="list-stack">
         ${state.ads.length > 0 ? state.ads.map((ad) => `
@@ -1537,8 +1745,8 @@ function renderContentModule() {
               </div>
             </div>
             <div class="item-actions">
-              <button type="button" class="btn btn-sm" data-edit-ad="${esc(ad.id)}">تعديل</button>
-              <button type="button" class="btn btn-sm btn-danger-soft" data-del-ad="${esc(ad.id)}">حذف</button>
+              <button type="button" class="btn btn-sm" data-edit-ad="${esc(ad.id)}"><i data-lucide="pencil"></i><span>تعديل</span></button>
+              <button type="button" class="btn btn-sm btn-danger-soft" data-del-ad="${esc(ad.id)}"><i data-lucide="trash-2"></i><span>حذف</span></button>
             </div>
           </div>
         `).join("") : `<div class="empty-state">لا توجد إعلانات داخلية حالياً.</div>`}
@@ -1546,7 +1754,7 @@ function renderContentModule() {
     `;
   }
 
-  adminRoot.innerHTML = renderModuleShell("المنشورات والشركاء والإعلانات", tabs, body);
+  adminRoot.innerHTML = renderModuleShell("المنشورات والشركاء والإعلانات", "file-text", tabs, body);
 
   document.getElementById("addPostBtn")?.addEventListener("click", () => openPostEditor(null));
   document.getElementById("addPartnerBtn")?.addEventListener("click", () => openPartnerEditor(null));
@@ -1558,16 +1766,25 @@ function renderContentModule() {
       if (p) openPostEditor(p);
     });
   });
+
   adminRoot.querySelectorAll("[data-del-post]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const p = state.posts.find((x) => x.id === btn.getAttribute("data-del-post"));
       if (!p) return;
-      openConfirm("حذف المنشور", `هل تريد حذف "${p.title}" وصورته نهائياً؟`, async () => {
-        await deleteDoc(doc(db, "posts", p.id));
-        await deleteMediaFromFirestore(p.imageMediaId);
-        await fetchAdminData();
-        renderAdminView();
-        showToast("تم حذف المنشور بنجاح", "success");
+      openConfirm({
+        title: "تأكيد حذف المنشور",
+        message: "سيتم حذف هذا المنشور وصورته نهائياً من قاعدة البيانات.",
+        detail: p.title,
+        proceedLabel: "نعم، احذف المنشور",
+        icon: "trash-2",
+        tone: "danger",
+        onConfirm: async () => {
+          await deleteDoc(doc(db, "posts", p.id));
+          await deleteMediaFromFirestore(p.imageMediaId);
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم حذف المنشور بنجاح", "success");
+        }
       });
     });
   });
@@ -1578,16 +1795,25 @@ function renderContentModule() {
       if (pt) openPartnerEditor(pt);
     });
   });
+
   adminRoot.querySelectorAll("[data-del-partner]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const pt = state.partners.find((x) => x.id === btn.getAttribute("data-del-partner"));
       if (!pt) return;
-      openConfirm("حذف الشريك", `هل تريد حذف "${pt.name}" وشعاره؟`, async () => {
-        await deleteDoc(doc(db, "partners", pt.id));
-        await deleteMediaFromFirestore(pt.logoMediaId);
-        await fetchAdminData();
-        renderAdminView();
-        showToast("تم حذف الشريك بنجاح", "success");
+      openConfirm({
+        title: "تأكيد حذف الشريك",
+        message: "هل تريد حذف هذا الشريك وشعاره من قاعدة البيانات؟",
+        detail: pt.name,
+        proceedLabel: "نعم، احذف الشريك",
+        icon: "trash-2",
+        tone: "danger",
+        onConfirm: async () => {
+          await deleteDoc(doc(db, "partners", pt.id));
+          await deleteMediaFromFirestore(pt.logoMediaId);
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم حذف الشريك بنجاح", "success");
+        }
       });
     });
   });
@@ -1598,16 +1824,25 @@ function renderContentModule() {
       if (ad) openAdEditor(ad);
     });
   });
+
   adminRoot.querySelectorAll("[data-del-ad]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const ad = state.ads.find((x) => x.id === btn.getAttribute("data-del-ad"));
       if (!ad) return;
-      openConfirm("حذف الإعلان", `هل تريد حذف الإعلان "${ad.title}"؟`, async () => {
-        await deleteDoc(doc(db, "ads", ad.id));
-        await deleteMediaFromFirestore(ad.imageMediaId);
-        await fetchAdminData();
-        renderAdminView();
-        showToast("تم حذف الإعلان", "success");
+      openConfirm({
+        title: "تأكيد حذف الإعلان",
+        message: "هل تريد حذف هذا الإعلان الداخلي وصورته نهائياً؟",
+        detail: ad.title,
+        proceedLabel: "نعم، احذف الإعلان",
+        icon: "trash-2",
+        tone: "danger",
+        onConfirm: async () => {
+          await deleteDoc(doc(db, "ads", ad.id));
+          await deleteMediaFromFirestore(ad.imageMediaId);
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم حذف الإعلان بنجاح", "success");
+        }
       });
     });
   });
@@ -1642,7 +1877,7 @@ function openPostEditor(post) {
         <input type="url" name="embedUrl" class="glass-input" value="${esc(post?.embedUrl || "")}" placeholder="https://www.facebook.com/... أو https://youtu.be/..." />
       </div>
       <div class="field-group full">
-        <label class="field-label">ربط بشريك نجاح (اختياري — مثلاً منشور عن دار صفقات كتابية)</label>
+        <label class="field-label">ربط بشريك نجاح (اختياري)</label>
         <select name="partnerId" class="glass-select">
           <option value="">غير مرتبط بشريك محدد</option>
           ${state.partners.map((pt) => `<option value="${esc(pt.id)}" ${post?.partnerId === pt.id ? "selected" : ""}>${esc(pt.name)}</option>`).join("")}
@@ -1653,7 +1888,7 @@ function openPostEditor(post) {
         <input type="text" name="excerpt" class="glass-input" value="${esc(post?.excerpt || "")}" />
       </div>
       <div class="field-group full">
-        <label class="field-label">محتوى المنشور أو التعليق المرافق</label>
+        <label class="field-label">محتوى المنشور أو التعليق المرافق (أي رابط تضعه يتحول تلقائياً لرابط قابل للنقر مع تحذير مغادرة)</label>
         <textarea name="content" class="glass-textarea" rows="5">${esc(post?.content || "")}</textarea>
       </div>
       <div class="field-group full">
@@ -1663,7 +1898,7 @@ function openPostEditor(post) {
         </label>
       </div>
       <div class="modal-actions full">
-        <button type="submit" class="btn btn-primary">💾 حفظ المنشور</button>
+        <button type="submit" class="btn btn-primary"><i data-lucide="save"></i><span>حفظ المنشور</span></button>
         <button type="button" class="btn" id="cancelEditorBtn">إلغاء</button>
       </div>
     </form>
@@ -1676,30 +1911,40 @@ function openPostEditor(post) {
     typeSelect?.addEventListener("change", () => {
       embedField.classList.toggle("hidden", typeSelect.value === "article");
     });
-    document.getElementById("cancelEditorBtn")?.addEventListener("click", () => closeEditorModal(true));
-    document.getElementById("postForm").addEventListener("submit", async (e) => {
+    document.getElementById("cancelEditorBtn")?.addEventListener("click", requestCloseEditor);
+    document.getElementById("postForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const { mediaId, fallbackUrl } = await finalizeMediaOnSave();
-      const payload = {
-        title: fd.get("title").trim(),
-        type: fd.get("type"),
-        ownership: fd.get("ownership"),
-        embedUrl: fd.get("embedUrl").trim(),
-        partnerId: fd.get("partnerId") || "",
-        excerpt: fd.get("excerpt").trim(),
-        content: fd.get("content").trim(),
-        visible: fd.get("visible") === "on",
-        imageMediaId: mediaId,
-        imageUrl: fallbackUrl,
-        updatedAt: serverTimestamp()
-      };
-      if (isEdit) await updateDoc(doc(db, "posts", post.id), payload);
-      else await addDoc(collection(db, "posts"), { ...payload, createdAt: serverTimestamp() });
-      await closeEditorModal(false);
-      await fetchAdminData();
-      renderAdminView();
-      showToast("تم حفظ المنشور بنجاح ✓", "success");
+      const title = fd.get("title").trim();
+      openConfirm({
+        title: isEdit ? "تأكيد تحديث المنشور" : "تأكيد نشر المنشور الجديد",
+        message: "هل أنت متأكد من حفظ ونشر هذا المنشور في الموقع؟",
+        detail: title,
+        proceedLabel: "نعم، احفظ وانشر",
+        icon: "save",
+        onConfirm: async () => {
+          const { mediaId, fallbackUrl } = await finalizeMediaOnSave();
+          const payload = {
+            title,
+            type: fd.get("type"),
+            ownership: fd.get("ownership"),
+            embedUrl: safeUrl(fd.get("embedUrl")),
+            partnerId: fd.get("partnerId") || "",
+            excerpt: fd.get("excerpt").trim(),
+            content: fd.get("content").trim(),
+            visible: fd.get("visible") === "on",
+            imageMediaId: mediaId,
+            imageUrl: fallbackUrl,
+            updatedAt: serverTimestamp()
+          };
+          if (isEdit) await updateDoc(doc(db, "posts", post.id), payload);
+          else await addDoc(collection(db, "posts"), { ...payload, createdAt: serverTimestamp() });
+          await closeEditorModal(false);
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم حفظ المنشور بنجاح", "success");
+        }
+      });
     });
   });
 }
@@ -1732,7 +1977,7 @@ function openPartnerEditor(pt) {
         </label>
       </div>
       <div class="modal-actions full">
-        <button type="submit" class="btn btn-primary">💾 حفظ الشريك</button>
+        <button type="submit" class="btn btn-primary"><i data-lucide="save"></i><span>حفظ الشريك</span></button>
         <button type="button" class="btn" id="cancelEditorBtn">إلغاء</button>
       </div>
     </form>
@@ -1740,27 +1985,37 @@ function openPartnerEditor(pt) {
 
   openEditorModal(isEdit ? `تعديل: ${pt.name}` : "إضافة شريك نجاح", html, () => {
     bindImageUploader(pt?.logoMediaId || "");
-    document.getElementById("cancelEditorBtn")?.addEventListener("click", () => closeEditorModal(true));
-    document.getElementById("partnerForm").addEventListener("submit", async (e) => {
+    document.getElementById("cancelEditorBtn")?.addEventListener("click", requestCloseEditor);
+    document.getElementById("partnerForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const { mediaId, fallbackUrl } = await finalizeMediaOnSave();
-      const payload = {
-        name: fd.get("name").trim(),
-        role: fd.get("role").trim(),
-        url: fd.get("url").trim(),
-        description: fd.get("description").trim(),
-        visible: fd.get("visible") === "on",
-        logoMediaId: mediaId,
-        logoUrl: fallbackUrl,
-        updatedAt: serverTimestamp()
-      };
-      if (isEdit) await updateDoc(doc(db, "partners", pt.id), payload);
-      else await addDoc(collection(db, "partners"), { ...payload, createdAt: serverTimestamp() });
-      await closeEditorModal(false);
-      await fetchAdminData();
-      renderAdminView();
-      showToast("تم حفظ الشريك بنجاح ✓", "success");
+      const name = fd.get("name").trim();
+      openConfirm({
+        title: isEdit ? "تأكيد تحديث الشريك" : "تأكيد إضافة شريك النجاح",
+        message: "هل تريد حفظ بيانات هذا الشريك؟",
+        detail: name,
+        proceedLabel: "نعم، احفظ",
+        icon: "save",
+        onConfirm: async () => {
+          const { mediaId, fallbackUrl } = await finalizeMediaOnSave();
+          const payload = {
+            name,
+            role: fd.get("role").trim(),
+            url: safeUrl(fd.get("url")),
+            description: fd.get("description").trim(),
+            visible: fd.get("visible") === "on",
+            logoMediaId: mediaId,
+            logoUrl: fallbackUrl,
+            updatedAt: serverTimestamp()
+          };
+          if (isEdit) await updateDoc(doc(db, "partners", pt.id), payload);
+          else await addDoc(collection(db, "partners"), { ...payload, createdAt: serverTimestamp() });
+          await closeEditorModal(false);
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم حفظ الشريك بنجاح", "success");
+        }
+      });
     });
   });
 }
@@ -1793,7 +2048,7 @@ function openAdEditor(ad) {
         </label>
       </div>
       <div class="modal-actions full">
-        <button type="submit" class="btn btn-primary">💾 حفظ الإعلان</button>
+        <button type="submit" class="btn btn-primary"><i data-lucide="save"></i><span>حفظ الإعلان</span></button>
         <button type="button" class="btn" id="cancelEditorBtn">إلغاء</button>
       </div>
     </form>
@@ -1801,27 +2056,37 @@ function openAdEditor(ad) {
 
   openEditorModal(isEdit ? "تعديل الإعلان" : "إضافة إعلان داخلي", html, () => {
     bindImageUploader(ad?.imageMediaId || "");
-    document.getElementById("cancelEditorBtn")?.addEventListener("click", () => closeEditorModal(true));
-    document.getElementById("adForm").addEventListener("submit", async (e) => {
+    document.getElementById("cancelEditorBtn")?.addEventListener("click", requestCloseEditor);
+    document.getElementById("adForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const { mediaId, fallbackUrl } = await finalizeMediaOnSave();
-      const payload = {
-        title: fd.get("title").trim(),
-        text: fd.get("text").trim(),
-        url: fd.get("url").trim(),
-        ctaText: fd.get("ctaText").trim() || "عرض التفاصيل",
-        active: fd.get("active") === "on",
-        imageMediaId: mediaId,
-        imageUrl: fallbackUrl,
-        updatedAt: serverTimestamp()
-      };
-      if (isEdit) await updateDoc(doc(db, "ads", ad.id), payload);
-      else await addDoc(collection(db, "ads"), { ...payload, createdAt: serverTimestamp() });
-      await closeEditorModal(false);
-      await fetchAdminData();
-      renderAdminView();
-      showToast("تم حفظ الإعلان بنجاح ✓", "success");
+      const title = fd.get("title").trim();
+      openConfirm({
+        title: isEdit ? "تأكيد تحديث الإعلان" : "تأكيد إضافة الإعلان الداخلي",
+        message: "هل تريد حفظ وتفعيل هذا التنويه في الصفحة الرئيسية؟",
+        detail: title,
+        proceedLabel: "نعم، احفظ",
+        icon: "save",
+        onConfirm: async () => {
+          const { mediaId, fallbackUrl } = await finalizeMediaOnSave();
+          const payload = {
+            title,
+            text: fd.get("text").trim(),
+            url: safeUrl(fd.get("url")),
+            ctaText: fd.get("ctaText").trim() || "عرض التفاصيل",
+            active: fd.get("active") === "on",
+            imageMediaId: mediaId,
+            imageUrl: fallbackUrl,
+            updatedAt: serverTimestamp()
+          };
+          if (isEdit) await updateDoc(doc(db, "ads", ad.id), payload);
+          else await addDoc(collection(db, "ads"), { ...payload, createdAt: serverTimestamp() });
+          await closeEditorModal(false);
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم حفظ الإعلان بنجاح", "success");
+        }
+      });
     });
   });
 }
@@ -1851,8 +2116,8 @@ function renderSupportModule() {
               </div>
             </div>
             <div class="item-actions">
-              <button type="button" class="btn btn-sm btn-success" data-approve-sup="${esc(s.id)}">✓ اعتماد ونشر</button>
-              <button type="button" class="btn btn-sm btn-danger-soft" data-del-sup="${esc(s.id)}">حذف</button>
+              <button type="button" class="btn btn-sm btn-success" data-approve-sup="${esc(s.id)}"><i data-lucide="check"></i><span>اعتماد ونشر</span></button>
+              <button type="button" class="btn btn-sm btn-danger-soft" data-del-sup="${esc(s.id)}"><i data-lucide="trash-2"></i><span>حذف</span></button>
             </div>
           </div>
         `).join("") : `<div class="empty-state">لا توجد رسائل جديدة بانتظار المراجعة حالياً.</div>`}
@@ -1862,7 +2127,10 @@ function renderSupportModule() {
     body = `
       <div class="list-toolbar">
         <span class="item-sub">الرسائل الظاهرة حالياً في جدار كلمات الداعمين بالموقع العام.</span>
-        <button type="button" class="btn btn-primary btn-sm" id="addManualWallBtn">+ إضافة شهادة / رسالة يدوياً</button>
+        <button type="button" class="btn btn-primary btn-sm" id="addManualWallBtn">
+          <i data-lucide="plus"></i>
+          <span>إضافة شهادة / رسالة يدوياً</span>
+        </button>
       </div>
       <div class="list-stack">
         ${state.wall.length > 0 ? state.wall.map((w) => `
@@ -1874,7 +2142,7 @@ function renderSupportModule() {
               </div>
             </div>
             <div class="item-actions">
-              <button type="button" class="btn btn-sm btn-danger-soft" data-del-wall="${esc(w.id)}">إزالة من الجدار</button>
+              <button type="button" class="btn btn-sm btn-danger-soft" data-del-wall="${esc(w.id)}"><i data-lucide="trash-2"></i><span>إزالة من الجدار</span></button>
             </div>
           </div>
         `).join("") : `<div class="empty-state">جدار الداعمين فارغ حالياً.</div>`}
@@ -1897,46 +2165,75 @@ function renderSupportModule() {
           <textarea name="supportNote" class="glass-textarea">${esc(state.settings.supportNote)}</textarea>
         </div>
         <div class="modal-actions full">
-          <button type="submit" class="btn btn-primary">💾 حفظ إعدادات الدعم</button>
+          <button type="submit" class="btn btn-primary"><i data-lucide="save"></i><span>حفظ إعدادات الدعم</span></button>
         </div>
       </form>
     `;
   }
 
-  adminRoot.innerHTML = renderModuleShell("صفحة الدعم وجدار الداعمين", tabs, body);
+  adminRoot.innerHTML = renderModuleShell("صفحة الدعم وجدار الداعمين", "heart", tabs, body);
 
   adminRoot.querySelectorAll("[data-approve-sup]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
+    btn.addEventListener("click", () => {
       const s = state.supports.find((x) => x.id === btn.getAttribute("data-approve-sup"));
       if (!s) return;
-      await addDoc(collection(db, "supporters_wall"), {
-        donorName: s.donorName || "فاعل خير",
-        message: s.message,
-        targetTitle: s.targetTitle || "",
-        createdAt: serverTimestamp()
+      openConfirm({
+        title: "تأكيد اعتماد ونشر الرسالة",
+        message: "ستظهر هذه الرسالة علناً في جدار كلمات الداعمين بالصفحة الرئيسية.",
+        detail: `${s.donorName || "فاعل خير"}: «${s.message}»`,
+        proceedLabel: "نعم، اعتمد وانشر",
+        icon: "check",
+        onConfirm: async () => {
+          await addDoc(collection(db, "supporters_wall"), {
+            donorName: s.donorName || "فاعل خير",
+            message: s.message,
+            targetTitle: s.targetTitle || "",
+            createdAt: serverTimestamp()
+          });
+          await updateDoc(doc(db, "supports", s.id), { approved: true });
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم اعتماد الرسالة ونشرها في جدار الداعمين", "success");
+        }
       });
-      await updateDoc(doc(db, "supports", s.id), { approved: true });
-      await fetchAdminData();
-      renderAdminView();
-      showToast("تم اعتماد الرسالة ونشرها في جدار الداعمين ♥", "success");
     });
   });
 
   adminRoot.querySelectorAll("[data-del-sup]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      await deleteDoc(doc(db, "supports", btn.getAttribute("data-del-sup")));
-      await fetchAdminData();
-      renderAdminView();
-      showToast("تم حذف الرسالة", "success");
+    btn.addEventListener("click", () => {
+      const id = btn.getAttribute("data-del-sup");
+      openConfirm({
+        title: "تأكيد حذف الرسالة",
+        message: "هل تريد حذف هذه الرسالة نهائياً دون نشرها؟",
+        proceedLabel: "نعم، احذف",
+        icon: "trash-2",
+        tone: "danger",
+        onConfirm: async () => {
+          await deleteDoc(doc(db, "supports", id));
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم حذف الرسالة", "success");
+        }
+      });
     });
   });
 
   adminRoot.querySelectorAll("[data-del-wall]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      await deleteDoc(doc(db, "supporters_wall", btn.getAttribute("data-del-wall")));
-      await fetchAdminData();
-      renderAdminView();
-      showToast("تمت الإزالة من جدار الداعمين", "success");
+    btn.addEventListener("click", () => {
+      const id = btn.getAttribute("data-del-wall");
+      openConfirm({
+        title: "تأكيد إزالة الرسالة من الجدار",
+        message: "هل تريد إزالة هذه الرسالة من جدار كلمات الداعمين العام؟",
+        proceedLabel: "نعم، أزلها",
+        icon: "trash-2",
+        tone: "danger",
+        onConfirm: async () => {
+          await deleteDoc(doc(db, "supporters_wall", id));
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تمت الإزالة من جدار الداعمين", "success");
+        }
+      });
     });
   });
 
@@ -1952,43 +2249,62 @@ function renderSupportModule() {
           <textarea name="message" class="glass-textarea" required></textarea>
         </div>
         <div class="modal-actions full">
-          <button type="submit" class="btn btn-primary">نشر في الجدار</button>
+          <button type="submit" class="btn btn-primary"><i data-lucide="check"></i><span>نشر في الجدار</span></button>
           <button type="button" class="btn" id="cancelEditorBtn">إلغاء</button>
         </div>
       </form>
     `, () => {
       document.getElementById("cancelEditorBtn")?.addEventListener("click", () => closeEditorModal(false));
-      document.getElementById("manualWallForm").addEventListener("submit", async (e) => {
+      document.getElementById("manualWallForm").addEventListener("submit", (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
-        await addDoc(collection(db, "supporters_wall"), {
-          donorName: fd.get("donorName").trim() || "فاعل خير",
-          message: fd.get("message").trim(),
-          createdAt: serverTimestamp()
+        const donorName = fd.get("donorName").trim() || "فاعل خير";
+        const message = fd.get("message").trim();
+        openConfirm({
+          title: "تأكيد النشر في الجدار",
+          message: "هل تريد نشر هذه الرسالة مباشرة في جدار الداعمين؟",
+          detail: `${donorName}: «${message}»`,
+          proceedLabel: "نعم، انشر",
+          icon: "check",
+          onConfirm: async () => {
+            await addDoc(collection(db, "supporters_wall"), {
+              donorName,
+              message,
+              createdAt: serverTimestamp()
+            });
+            await closeEditorModal(false);
+            await fetchAdminData();
+            renderAdminView();
+            showToast("تمت الإضافة بنجاح", "success");
+          }
         });
-        await closeEditorModal(false);
-        await fetchAdminData();
-        renderAdminView();
-        showToast("تمت الإضافة بنجاح ✓", "success");
       });
     });
   });
 
-  document.getElementById("supportConfigForm")?.addEventListener("submit", async (e) => {
+  document.getElementById("supportConfigForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
-    await setDoc(doc(db, "settings", "site"), {
-      supportTitle: fd.get("supportTitle").trim(),
-      supportCheckoutUrl: fd.get("supportCheckoutUrl").trim(),
-      supportNote: fd.get("supportNote").trim()
-    }, { merge: true });
-    await fetchAdminData();
-    showToast("تم حفظ إعدادات ورابط الدعم بنجاح ✓", "success");
+    openConfirm({
+      title: "تأكيد حفظ إعدادات الدعم",
+      message: "هل تريد اعتماد التعديلات الجديدة لصفحة ورابط الدعم؟",
+      proceedLabel: "نعم، احفظ",
+      icon: "save",
+      onConfirm: async () => {
+        await setDoc(doc(db, "settings", "site"), {
+          supportTitle: fd.get("supportTitle").trim(),
+          supportCheckoutUrl: safeUrl(fd.get("supportCheckoutUrl")),
+          supportNote: fd.get("supportNote").trim()
+        }, { merge: true });
+        await fetchAdminData();
+        showToast("تم حفظ إعدادات ورابط الدعم بنجاح", "success");
+      }
+    });
   });
 }
 
 // =========================================================
-// 16. البوابة الخامسة: الإعدادات، الأقسام، التواصل، المشرفون، والنسخ الاحتياطي
+// 16. البوابة الخامسة: الإعدادات، الأقسام، التواصل، المشرفون، والنسخ + SEO
 // =========================================================
 function renderSystemModule() {
   const tabs = [
@@ -1996,7 +2312,7 @@ function renderSystemModule() {
     { val: "sections", label: "إظهار/إخفاء الأقسام" },
     { val: "contacts", label: "قنوات التواصل" },
     { val: "admins", label: "إدارة المشرفين" },
-    { val: "backup", label: "النسخ الاحتياطي" }
+    { val: "backup", label: "النسخ الاحتياطي والفهرسة" }
   ];
 
   let body = "";
@@ -2020,7 +2336,7 @@ function renderSystemModule() {
           <textarea name="legalText" class="glass-textarea" rows="6">${esc(state.settings.legalText)}</textarea>
         </div>
         <div class="modal-actions full">
-          <button type="submit" class="btn btn-primary">💾 حفظ النصوص والهوية</button>
+          <button type="submit" class="btn btn-primary"><i data-lucide="save"></i><span>حفظ النصوص والهوية</span></button>
         </div>
       </form>
     `;
@@ -2037,7 +2353,7 @@ function renderSystemModule() {
           </label>
         `).join("")}
         <div class="modal-actions">
-          <button type="submit" class="btn btn-primary">💾 حفظ حالة الأقسام</button>
+          <button type="submit" class="btn btn-primary"><i data-lucide="save"></i><span>حفظ حالة الأقسام</span></button>
         </div>
       </form>
     `;
@@ -2045,12 +2361,12 @@ function renderSystemModule() {
     const c = state.settings.contacts || {};
     body = `
       <form id="contactsForm" style="display:flex;flex-direction:column;gap:14px;">
-        <p class="item-sub" style="margin:0;">فعّل فقط المنصات التي تريد ظهورها في موقعك، وضع الرابط أو المعرّف الخاص بكل منها.</p>
+        <p class="item-sub" style="margin:0;">فعّل المنصات التي تريد ظهورها في موقعك وضع الرابط أو المعرّف الخاص بكل منها.</p>
         <div class="contact-config-grid">
           ${Object.entries(CONTACT_META).map(([key, meta]) => `
             <div class="contact-config-card">
               <div class="contact-config-top">
-                <span>${meta.icon} ${esc(meta.label)}</span>
+                <span class="contact-label-icon"><i data-lucide="${esc(meta.icon)}"></i> ${esc(meta.label)}</span>
                 <label class="switch-toggle">
                   <input type="checkbox" name="en_${esc(key)}" ${c[key]?.enabled ? "checked" : ""} />
                   <span class="switch-slider"></span>
@@ -2062,7 +2378,7 @@ function renderSystemModule() {
 
           <div class="contact-config-card">
             <div class="contact-config-top">
-              <span>🔗 رابط مخصص إضافي</span>
+              <span class="contact-label-icon"><i data-lucide="link-2"></i> رابط مخصص إضافي</span>
               <label class="switch-toggle">
                 <input type="checkbox" name="en_custom" ${c.custom?.enabled ? "checked" : ""} />
                 <span class="switch-slider"></span>
@@ -2073,7 +2389,7 @@ function renderSystemModule() {
           </div>
         </div>
         <div class="modal-actions">
-          <button type="submit" class="btn btn-primary">💾 حفظ قنوات التواصل</button>
+          <button type="submit" class="btn btn-primary"><i data-lucide="save"></i><span>حفظ قنوات التواصل</span></button>
         </div>
       </form>
     `;
@@ -2084,7 +2400,7 @@ function renderSystemModule() {
       </div>
       <form id="addAdminForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
         <input type="email" id="newAdminEmailInput" class="glass-input" style="flex:1;min-width:220px;" required placeholder="example@gmail.com" />
-        <button type="submit" class="btn btn-primary">+ منح صلاحية مشرف</button>
+        <button type="submit" class="btn btn-primary"><i data-lucide="user-plus"></i><span>منح صلاحية مشرف</span></button>
       </form>
       <div class="list-stack">
         <div class="item-row">
@@ -2099,107 +2415,252 @@ function renderSystemModule() {
               <strong>${esc(em)}</strong>
               <span class="badge badge-accent">مشرف معتمد</span>
             </div>
-            <button type="button" class="btn btn-sm btn-danger-soft" data-remove-admin="${esc(em)}">سحب الصلاحية</button>
+            <button type="button" class="btn btn-sm btn-danger-soft" data-remove-admin="${esc(em)}"><i data-lucide="user-minus"></i><span>سحب الصلاحية</span></button>
           </div>
         `).join("")}
       </div>
     `;
   } else {
     body = `
-      <div class="notice-box" style="margin-bottom:14px;">
-        تتيح لك هذه الأداة حفظ نسخة احتياطية كاملة من جميع بيانات موقعك (الكتب، المشاريع، المنشورات، الصور المضغوطة، الشركاء، والإعدادات) في ملف JSON واحد على جهازك، واستيرادها بضغطة زر متى شئت.
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:12px;">
-        <button type="button" class="btn btn-primary" id="exportBackupBtn">⬇ تصدير نسخة احتياطية كاملة (JSON)</button>
-        <button type="button" class="btn" id="triggerImportBackupBtn">⬆ استيراد نسخة احتياطية من جهازك</button>
+      <div class="backup-cards">
+        <div class="backup-tile">
+          <h3><i data-lucide="database"></i> النسخ الاحتياطي الكامل (JSON)</h3>
+          <p>احفظ نسخة احتياطية شاملة من جميع الكتب والمشاريع والمنشورات والصور المضغوطة والإعدادات، أو استعدها بضغطة زر.</p>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:auto;">
+            <button type="button" class="btn btn-primary btn-full" id="exportBackupBtn">
+              <i data-lucide="download"></i>
+              <span>تصدير نسخة احتياطية كاملة</span>
+            </button>
+            <button type="button" class="btn btn-full" id="triggerImportBackupBtn">
+              <i data-lucide="upload"></i>
+              <span>استيراد نسخة احتياطية من جهازك</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="backup-tile">
+          <h3><i data-lucide="globe"></i> خريطة محركات البحث (sitemap.xml)</h3>
+          <p>يولّد هذا الزر ملف <strong>sitemap.xml</strong> محدثاً تلقائياً بروابط جميع كتبك ومشاريعك ومنشوراتك الحالية لرفعه في مستودع الموقع العام وتسريع أرشفة Google.</p>
+          <div style="margin-top:auto;">
+            <button type="button" class="btn btn-success btn-full" id="generateSitemapBtn">
+              <i data-lucide="file-code-2"></i>
+              <span>توليد وتنزيل sitemap.xml محدث</span>
+            </button>
+          </div>
+        </div>
       </div>
     `;
   }
 
-  adminRoot.innerHTML = renderModuleShell("الإعدادات والنظام والنسخ الاحتياطي", tabs, body);
+  adminRoot.innerHTML = renderModuleShell("الإعدادات والفهرسة والنسخ الاحتياطي", "settings", tabs, body);
 
-  document.getElementById("generalSettingsForm")?.addEventListener("submit", async (e) => {
+  document.getElementById("generalSettingsForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
-    await setDoc(doc(db, "settings", "site"), {
-      heroBadge: fd.get("heroBadge").trim(),
-      bio: fd.get("bio").trim(),
-      footerCopy: fd.get("footerCopy").trim(),
-      legalText: fd.get("legalText").trim()
-    }, { merge: true });
-    await fetchAdminData();
-    showToast("تم حفظ الهوية والنصوص بنجاح ✓", "success");
-  });
-
-  document.getElementById("sectionsToggleForm")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const sections = {};
-    Object.keys(SECTION_LABELS).forEach((k) => { sections[k] = fd.get(k) === "on"; });
-    await setDoc(doc(db, "settings", "site"), { sections }, { merge: true });
-    await fetchAdminData();
-    showToast("تم تحديث حالة عرض الأقسام ✓", "success");
-  });
-
-  document.getElementById("contactsForm")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const contacts = {};
-    Object.keys(CONTACT_META).forEach((k) => {
-      contacts[k] = { enabled: fd.get(`en_${k}`) === "on", value: (fd.get(`val_${k}`) || "").trim() };
+    openConfirm({
+      title: "تأكيد حفظ الهوية والنصوص",
+      message: "هل تريد اعتماد التغييرات الجديدة في الهوية والنبذة والشروط؟",
+      proceedLabel: "نعم، احفظ التعديلات",
+      icon: "save",
+      onConfirm: async () => {
+        await setDoc(doc(db, "settings", "site"), {
+          heroBadge: fd.get("heroBadge").trim(),
+          bio: fd.get("bio").trim(),
+          footerCopy: fd.get("footerCopy").trim(),
+          legalText: fd.get("legalText").trim()
+        }, { merge: true });
+        await fetchAdminData();
+        showToast("تم حفظ الهوية والنصوص بنجاح", "success");
+      }
     });
-    contacts.custom = {
-      enabled: fd.get("en_custom") === "on",
-      label: (fd.get("label_custom") || "").trim(),
-      value: (fd.get("val_custom") || "").trim()
-    };
-    await setDoc(doc(db, "settings", "site"), { contacts }, { merge: true });
-    await fetchAdminData();
-    showToast("تم حفظ قنوات التواصل بنجاح ✓", "success");
   });
 
-  document.getElementById("addAdminForm")?.addEventListener("submit", async (e) => {
+  document.getElementById("sectionsToggleForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    openConfirm({
+      title: "تأكيد تحديث عرض الأقسام",
+      message: "سيتم تطبيق حالة الإظهار والإخفاء فوراً على الموقع العام.",
+      proceedLabel: "نعم، طبّق الآن",
+      icon: "save",
+      onConfirm: async () => {
+        const sections = {};
+        Object.keys(SECTION_LABELS).forEach((k) => { sections[k] = fd.get(k) === "on"; });
+        await setDoc(doc(db, "settings", "site"), { sections }, { merge: true });
+        await fetchAdminData();
+        showToast("تم تحديث حالة عرض الأقسام بنجاح", "success");
+      }
+    });
+  });
+
+  document.getElementById("contactsForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    openConfirm({
+      title: "تأكيد حفظ قنوات التواصل",
+      message: "هل تريد حفظ التعديلات على روابط وحسابات التواصل الرسمية؟",
+      proceedLabel: "نعم، احفظ",
+      icon: "save",
+      onConfirm: async () => {
+        const contacts = {};
+        Object.keys(CONTACT_META).forEach((k) => {
+          contacts[k] = { enabled: fd.get(`en_${k}`) === "on", value: (fd.get(`val_${k}`) || "").trim() };
+        });
+        contacts.custom = {
+          enabled: fd.get("en_custom") === "on",
+          label: (fd.get("label_custom") || "").trim(),
+          value: safeUrl(fd.get("val_custom"))
+        };
+        await setDoc(doc(db, "settings", "site"), { contacts }, { merge: true });
+        await fetchAdminData();
+        showToast("تم حفظ قنوات التواصل بنجاح", "success");
+      }
+    });
+  });
+
+  document.getElementById("addAdminForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const email = document.getElementById("newAdminEmailInput").value.trim().toLowerCase();
     if (!email || email === OWNER_EMAIL) return showToast("أدخل بريداً إلكترونياً جديداً", "error");
     if (state.adminEmails.includes(email)) return showToast("هذا البريد مضاف مسبقاً");
-    const next = [...state.adminEmails, email];
-    await setDoc(doc(db, "settings", "admins"), { emails: next }, { merge: true });
-    await fetchAdminData();
-    renderAdminView();
-    showToast(`تم منح صلاحية الإدارة لـ ${email} ✓`, "success");
-  });
-
-  adminRoot.querySelectorAll("[data-remove-admin]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const target = btn.getAttribute("data-remove-admin");
-      const next = state.adminEmails.filter((em) => em !== target);
-      await setDoc(doc(db, "settings", "admins"), { emails: next }, { merge: true });
-      await fetchAdminData();
-      renderAdminView();
-      showToast("تم سحب صلاحية المشرف", "success");
+    openConfirm({
+      title: "تأكيد منح صلاحية مشرف",
+      message: "سيحصل صاحب هذا البريد على صلاحية الدخول وإدارة لوحة التحكم بالكامل.",
+      detail: email,
+      proceedLabel: "نعم، امنح الصلاحية",
+      icon: "user-plus",
+      tone: "warning",
+      onConfirm: async () => {
+        const next = [...state.adminEmails, email];
+        await setDoc(doc(db, "settings", "admins"), { emails: next }, { merge: true });
+        await fetchAdminData();
+        renderAdminView();
+        showToast(`تم منح صلاحية الإدارة لـ ${email}`, "success");
+      }
     });
   });
 
-  document.getElementById("exportBackupBtn")?.addEventListener("click", exportFullBackup);
+  adminRoot.querySelectorAll("[data-remove-admin]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-remove-admin");
+      openConfirm({
+        title: "تأكيد سحب صلاحية المشرف",
+        message: "لن يتمكن هذا الحساب من الدخول إلى لوحة التحكم بعد الآن.",
+        detail: target,
+        proceedLabel: "نعم، اسحب الصلاحية",
+        icon: "user-minus",
+        tone: "danger",
+        onConfirm: async () => {
+          const next = state.adminEmails.filter((em) => em !== target);
+          await setDoc(doc(db, "settings", "admins"), { emails: next }, { merge: true });
+          await fetchAdminData();
+          renderAdminView();
+          showToast("تم سحب صلاحية المشرف بنجاح", "success");
+        }
+      });
+    });
+  });
+
+  document.getElementById("exportBackupBtn")?.addEventListener("click", () => {
+    openConfirm({
+      title: "تأكيد تصدير النسخة الاحتياطية",
+      message: "سيتم تجميع كافة بيانات المنصة والصور المضغوطة وتنزيلها في ملف JSON على جهازك.",
+      proceedLabel: "بدء التصدير الآن",
+      icon: "download",
+      onConfirm: exportFullBackup
+    });
+  });
+
   document.getElementById("triggerImportBackupBtn")?.addEventListener("click", () => {
     backupImportInput.value = "";
     backupImportInput.click();
   });
+
+  document.getElementById("generateSitemapBtn")?.addEventListener("click", () => {
+    openConfirm({
+      title: "توليد خريطة الموقع (sitemap.xml)",
+      message: "سيتم إنشاء ملف sitemap.xml يحتوي على روابط جميع الصفحات والكتب والمشاريع والمنشورات الظاهرة حالياً، لتقوم باستبداله في مستودع الموقع العام.",
+      proceedLabel: "توليد وتنزيل الملف",
+      icon: "file-code-2",
+      onConfirm: generateAndDownloadSitemap
+    });
+  });
 }
 
-// ---------- 17. محرك النسخ الاحتياطي (التصدير والاستيراد) ----------
+// ---------- 17. محرك النسخ الاحتياطي ومولّد sitemap.xml لمحركات البحث ----------
+function generateAndDownloadSitemap() {
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = [
+    { loc: `${PUBLIC_SITE_URL}/`, freq: "daily", prio: "1.0" },
+    { loc: `${PUBLIC_SITE_URL}/?page=store`, freq: "daily", prio: "0.95" },
+    { loc: `${PUBLIC_SITE_URL}/?page=projects`, freq: "weekly", prio: "0.85" },
+    { loc: `${PUBLIC_SITE_URL}/?page=posts`, freq: "daily", prio: "0.85" },
+    { loc: `${PUBLIC_SITE_URL}/?page=support`, freq: "monthly", prio: "0.80" },
+    { loc: `${PUBLIC_SITE_URL}/?page=crowdfund`, freq: "weekly", prio: "0.75" },
+    { loc: `${PUBLIC_SITE_URL}/?page=entities`, freq: "weekly", prio: "0.75" },
+    { loc: `${PUBLIC_SITE_URL}/?page=partners`, freq: "monthly", prio: "0.70" }
+  ];
+
+  const addDynamic = (list, param, prio, filterFn = (x) => x.visible !== false) => {
+    list.filter(filterFn).forEach((item) => {
+      urls.push({
+        loc: `${PUBLIC_SITE_URL}/?${param}=${encodeURIComponent(item.id)}`,
+        freq: "weekly",
+        prio
+      });
+    });
+  };
+
+  addDynamic(state.books, "book", "0.90");
+  addDynamic(state.projects, "project", "0.80");
+  addDynamic(state.posts, "post", "0.80");
+  addDynamic(state.crowdfunds, "crowdfund", "0.75", (x) => x.active !== false);
+  addDynamic(state.entities, "entity", "0.70");
+  addDynamic(state.partners, "partner", "0.65");
+
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urls.map((u) => [
+      "  <url>",
+      `    <loc>${esc(u.loc)}</loc>`,
+      `    <lastmod>${today}</lastmod>`,
+      `    <changefreq>${u.freq}</changefreq>`,
+      `    <priority>${u.prio}</priority>`,
+      "  </url>"
+    ].join("\n")),
+    "</urlset>"
+  ].join("\n");
+
+  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "sitemap.xml";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast(`تم توليد sitemap.xml بعدد ${urls.length} رابط بنجاح`, "success");
+}
+
 async function exportFullBackup() {
   try {
     showToast("جاري تجميع النسخة الاحتياطية...");
     const mediaSnap = await getDocs(collection(db, "media"));
     const mediaMap = {};
-    mediaSnap.forEach((d) => { mediaMap[d.id] = { dataUrl: d.data().dataUrl, width: d.data().width || null, height: d.data().height || null }; });
+    mediaSnap.forEach((d) => {
+      mediaMap[d.id] = {
+        dataUrl: d.data().dataUrl,
+        width: d.data().width || null,
+        height: d.data().height || null
+      };
+    });
 
     const stripTs = (arr) => arr.map(({ createdAt, updatedAt, ...rest }) => rest);
 
     const backup = {
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       settings: state.settings,
       admins: state.adminEmails,
@@ -2224,7 +2685,7 @@ async function exportFullBackup() {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    showToast("تم تنزيل ملف النسخة الاحتياطية بنجاح ✓", "success");
+    showToast("تم تنزيل ملف النسخة الاحتياطية بنجاح", "success");
   } catch (err) {
     console.error(err);
     showToast("تعذر إنشاء النسخة الاحتياطية", "error");
@@ -2241,10 +2702,14 @@ backupImportInput.addEventListener("change", () => {
       if (!data || typeof data !== "object" || !data.settings) {
         return showToast("ملف النسخة الاحتياطية غير صالح", "error");
       }
-      openConfirm(
-        "استيراد نسخة احتياطية",
-        "سيتم دمج واستعادة جميع البيانات والصور الموجودة داخل هذا الملف إلى قاعدة البيانات الحالية. هل تريد المتابعة؟",
-        async () => {
+      openConfirm({
+        title: "تأكيد استيراد النسخة الاحتياطية",
+        message: "سيتم دمج واستعادة جميع البيانات والصور الموجودة داخل هذا الملف إلى قاعدة البيانات الحالية.",
+        detail: file.name,
+        proceedLabel: "نعم، استعد البيانات",
+        icon: "upload",
+        tone: "warning",
+        onConfirm: async () => {
           showToast("جاري استيراد البيانات...");
           await setDoc(doc(db, "settings", "site"), data.settings, { merge: true });
           if (Array.isArray(data.admins)) {
@@ -2255,7 +2720,9 @@ backupImportInput.addEventListener("change", () => {
             if (!Array.isArray(items)) return;
             for (const item of items) {
               const { id, ...fields } = item;
-              if (id) await setDoc(doc(db, colName, id), { ...fields, createdAt: serverTimestamp() }, { merge: true });
+              if (id) {
+                await setDoc(doc(db, colName, id), { ...fields, createdAt: serverTimestamp() }, { merge: true });
+              }
             }
           };
 
@@ -2284,9 +2751,9 @@ backupImportInput.addEventListener("change", () => {
 
           await fetchAdminData();
           renderAdminView();
-          showToast("تمت استعادة النسخة الاحتياطية بنجاح ✓", "success");
+          showToast("تمت استعادة النسخة الاحتياطية بنجاح", "success");
         }
-      );
+      });
     } catch {
       showToast("تعذر قراءة ملف JSON", "error");
     }
@@ -2312,6 +2779,17 @@ document.getElementById("adminHomeBrand")?.addEventListener("click", () => {
 
 pendingSupportAlertBtn?.addEventListener("click", () => openModule("support", "pending_supports"));
 
+previewSiteBtn?.addEventListener("click", () => {
+  openConfirm({
+    title: "فتح الموقع العام",
+    message: "سيتم فتح الواجهة العامة لمنصة راوي الشمال في نافذة جديدة.",
+    detail: PUBLIC_SITE_URL,
+    proceedLabel: "فتح الموقع الآن",
+    icon: "external-link",
+    onConfirm: () => window.open(PUBLIC_SITE_URL, "_blank", "noopener,noreferrer")
+  });
+});
+
 googleSignInBtn?.addEventListener("click", async () => {
   try {
     await signInWithPopup(auth, googleProvider);
@@ -2330,14 +2808,23 @@ authSwitchAccountBtn?.addEventListener("click", async () => {
   }
 });
 
-document.getElementById("adminSignOutBtn")?.addEventListener("click", async () => {
-  await signOut(auth);
-  showToast("تم تسجيل الخروج");
+document.getElementById("adminSignOutBtn")?.addEventListener("click", () => {
+  openConfirm({
+    title: "تأكيد تسجيل الخروج",
+    message: "هل تريد تسجيل الخروج من لوحة تحكم راوي الشمال الآن؟",
+    proceedLabel: "نعم، سجل الخروج",
+    icon: "log-out",
+    tone: "warning",
+    onConfirm: async () => {
+      await signOut(auth);
+      showToast("تم تسجيل الخروج بنجاح");
+    }
+  });
 });
 
-document.getElementById("closeEditorModal")?.addEventListener("click", () => closeEditorModal(true));
+document.getElementById("closeEditorModal")?.addEventListener("click", requestCloseEditor);
 editorBackdrop?.addEventListener("click", (e) => {
-  if (e.target === editorBackdrop) closeEditorModal(true);
+  if (e.target === editorBackdrop) requestCloseEditor();
 });
 
 document.getElementById("closeConfirmModal")?.addEventListener("click", closeConfirm);
@@ -2351,6 +2838,7 @@ confirmProceedBtn?.addEventListener("click", async () => {
   if (typeof fn === "function") await fn();
 });
 
+renderLucideIcons();
 onAuthStateChanged(auth, (user) => {
   verifyAndLoadAdmin(user);
 });
